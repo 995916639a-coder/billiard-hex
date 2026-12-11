@@ -1,0 +1,13 @@
+.city-results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding-left: 24px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-weight: 650;
+}
+
+.city-results li {
+  color: var(--tier-color);
+}

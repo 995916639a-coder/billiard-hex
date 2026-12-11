@@ -1,0 +1,36 @@
+.home {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: center;
+  gap: 24px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  text-align: center;
+}
+
+.home-content {
+  width: min(100%, 360px);
+}
+
+.home-content h1 {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 3rem);
+  line-height: 1.15;
+}
+
+.home-content p {
+  margin: 12px 0 28px;
+  color: var(--text-secondary);
+}
+
+.home-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.home-version {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}

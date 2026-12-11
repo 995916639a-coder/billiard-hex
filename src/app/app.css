@@ -1,0 +1,102 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f1f5f2;
+  background: #101b17;
+  --text-secondary: #adbbb3;
+  --surface: #182720;
+  --surface-border: #34483d;
+  --action: #95e7b5;
+  --action-text: #102218;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+.screen {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 600px);
+  margin-inline: auto;
+  padding: 20px 16px 32px;
+}
+
+.screen-header {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.screen-header h1 {
+  margin: 0;
+  font-size: 1.875rem;
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--surface-border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.panel p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.action {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.action-primary {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+  font-weight: 650;
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 3px;
+}
+
+.action:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+[data-tier="silver"] {
+  --tier-color: #cfdbeb;
+}
+
+[data-tier="gold"] {
+  --tier-color: #ffdb8b;
+}
+
+[data-tier="prismatic"] {
+  --tier-color: #e8bffd;
+}
