@@ -5,7 +5,6 @@ on:
     branches: [main]
   push:
     branches: [main]
-    tags: ['v*']
 
 permissions:
   contents: read
@@ -13,6 +12,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -32,6 +33,12 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run android:debug
+      - name: Read release version
+        id: version
+        if: github.event_name == 'push'
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Upload debug APK
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
@@ -41,48 +48,66 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
     permissions:
       contents: write
     concurrency:
-      group: android-release-${{ github.ref }}
+      group: android-release-v${{ needs.check.outputs.version }}
       cancel-in-progress: false
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-      - name: Verify release version and notes
+      - name: Check release and prepare notes
+        id: plan
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          version="$(node -p 'require("./package.json").version')"
-          if [[ "v$version" != "$GITHUB_REF_NAME" ]]; then
-            echo "Release tag $GITHUB_REF_NAME does not match package.json version $version."
+          tag="v$VERSION"
+          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | [.tag_name, .draft] | @tsv')"
+          if grep -Fxq -- "$tag"$'\tfalse' <<< "$releases"; then
+            echo "Release $tag already exists. Skipping publication."
+            exit 0
+          fi
+          if grep -Fxq -- "$tag"$'\ttrue' <<< "$releases"; then
+            echo "::error::Review the existing draft for $tag before publishing."
             exit 1
           fi
+
           notes="$RUNNER_TEMP/billiard-hex-release-notes.md"
-          awk -v version="$version" '$1 == "###" { if (found) exit; found = ($2 == version); next } found' update.md > "$notes"
+          awk -v version="$VERSION" '$1 == "###" { if (found) exit; found = ($2 == version); next } found' update.md > "$notes"
           if ! grep -q '[^[:space:]]' "$notes"; then
-            echo "Missing update.md entry for $version."
+            echo "Missing update.md entry for $VERSION."
             exit 1
           fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v5
+        if: steps.plan.outputs.publish == 'true'
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
       - name: Set up Android SDK
+        if: steps.plan.outputs.publish == 'true'
         uses: android-actions/setup-android@v3
         with:
           packages: 'platforms;android-35 build-tools;35.0.0'
+      - uses: actions/setup-node@v6
+        if: steps.plan.outputs.publish == 'true'
+        with:
+          node-version: 24
+          cache: npm
       - run: npm ci
+        if: steps.plan.outputs.publish == 'true'
       - name: Build release APK
+        if: steps.plan.outputs.publish == 'true'
         working-directory: android
         run: ./gradlew :app:assembleRelease
       - name: Sign release APK
+        if: steps.plan.outputs.publish == 'true'
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -101,14 +126,26 @@ jobs:
 
           tools="$ANDROID_HOME/build-tools/35.0.0"
           aligned="$RUNNER_TEMP/billiard-hex-aligned.apk"
-          apk="$RUNNER_TEMP/billiard-hex_${GITHUB_REF_NAME#v}.apk"
+          apk="$RUNNER_TEMP/billiard-hex_${VERSION}.apk"
           "$tools/zipalign" -f -P 16 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$aligned"
           "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
             --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$apk" "$aligned"
           "$tools/apksigner" verify "$apk"
       - name: Publish release
+        if: steps.plan.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/billiard-hex_${GITHUB_REF_NAME#v}.apk" \
-            --verify-tag --title "海克斯台球 $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/billiard-hex-release-notes.md"
+          tag="v$VERSION"
+          refs="$(git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}")"
+          tag_args=(--target "$GITHUB_SHA")
+          if [[ -n "$refs" ]]; then
+            target="$(awk -v ref="refs/tags/$tag" '$2 == ref { sha = $1 } $2 == ref "^{}" { peeled = $1 } END { print (peeled ? peeled : sha) }' <<< "$refs")"
+            if [[ "$target" != "$GITHUB_SHA" ]]; then
+              echo "::error::Tag $tag already points to a different commit."
+              exit 1
+            fi
+            tag_args+=(--verify-tag)
+          fi
+          gh release create "$tag" "$RUNNER_TEMP/billiard-hex_${VERSION}.apk" "${tag_args[@]}" \
+            --title "海克斯台球 $tag" --notes-file "$RUNNER_TEMP/billiard-hex-release-notes.md"

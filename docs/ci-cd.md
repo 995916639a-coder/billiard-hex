@@ -22,9 +22,16 @@ Gradle 构建时会生成界面产物并打入 `android/app/build/outputs/apk/de
 | 触发条件 | 操作 |
 | --- | --- |
 | 面向 `main` 的 Pull Request | 安装锁定依赖，检查类型和规则测试，构建调试 APK。 |
-| 推送到 `main` | 执行同样的检查，并在 Actions 的 Artifacts 上传 `billiard-hex-debug`。 |
-| 推送 `vX.Y.Z` 标签 | 检查标签和版本记录，通过构建验证后签名 APK，发布到 GitHub Releases。 |
+| 推送或合并到 `main` | 执行同样的检查，上传调试包 `billiard-hex-debug` 到 Actions 的 Artifacts。检查通过后，按 `package.json` 的版本号自动发布新版本。 |
 
 正式包使用相同的应用 ID 和签名密钥，Android 据此识别升级。仓库需要配置 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS` 和 `ANDROID_KEY_PASSWORD` 四个 Actions Secrets。`ANDROID_KEYSTORE_BASE64` 是发布密钥库的 Base64 文本。签名完成后，工作流验证 APK 签名。
 
-发布前同步更新 `package.json`、`package-lock.json` 和 `update.md`，递增 `versionCode`。从验收通过的提交建立同版本标签，例如 `v1.0.0`。发布资产名形如 `billiard-hex_1.0.0.apk`，说明取自 `update.md` 的同版本小节。[工作流](../.github/workflows/ci.yml)
+## 发布新版本
+
+合并前同步更新 `package.json`、`package-lock.json` 和 `update.md`，递增 Android 的 `versionCode`。以 `1.0.0` 为例，工作流从 `update.md` 提取 `### 1.0.0 · Android 重构首版` 下的内容，构建并验证签名后，为本次提交创建 `v1.0.0` 标签，发布 GitHub Release 并附上 `billiard-hex_1.0.0.apk`。无需手动推送标签。
+
+- 同版本已发布时跳过正式构建和发布，调试包仍可在 Actions 下载。
+- 若已有同名草稿，先在 GitHub Releases 核查草稿。已有标签仅在指向本次提交时复用，工作流不会移动标签或覆盖已发布的安装包。
+- 若缺少更新说明或签名配置，发布任务会失败。修改仓库 Secrets 后可重跑失败的任务。补充更新说明时，将改动合入 `main` 即可重新触发检查和发布。
+
+[查看工作流](../.github/workflows/ci.yml)
