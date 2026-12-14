@@ -11,13 +11,14 @@
   background: radial-gradient(ellipse closest-side at 50% 43%, #394974 0%, var(--ink) 100%);
 }
 
-.home-header, .home-brand, .home-help {
+.home-header, .home-brand, .home-info, .home-info button {
   display: flex;
   align-items: center;
 }
 
 .home-header {
   justify-content: space-between;
+  flex-wrap: wrap;
   min-height: 48px;
 }
 
@@ -29,10 +30,14 @@
   -webkit-text-stroke: .45px;
 }
 
-.home-help {
+.home-info {
+  margin: 0 -8px 0 auto;
+  gap: clamp(0px, 2vw, 10px);
+}
+
+.home-info button {
   gap: 7px;
   min-height: 48px;
-  margin-right: -8px;
   padding: 0 8px;
   border: 0;
   border-radius: 12px;
@@ -42,7 +47,7 @@
   font-weight: 600;
 }
 
-.home-help:active {
+.home-info button:active {
   background: #ffffff12;
 }
 

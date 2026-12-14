@@ -6,15 +6,17 @@ import { GameView } from "../views/game/GameView";
 import { HomeView } from "../views/home/HomeView";
 import { RulesView } from "../views/rules/RulesView";
 import { SplashView } from "../views/splash/SplashView";
+import { UpdatesView } from "../views/updates/UpdatesView";
 import "./app.css";
 
-type Page = "home" | "city" | "game" | "rules";
+type Page = "home" | "city" | "game" | "rules" | "updates";
 
 function currentPage(): Page {
   switch (window.location.hash) {
     case "#city": return "city";
     case "#game": return "game";
     case "#rules": return "rules";
+    case "#updates": return "updates";
     default: return "home";
   }
 }
@@ -58,6 +60,8 @@ export function App() {
   }
 
   switch (page) {
+    case "updates":
+      return <UpdatesView version={version} onBack={returnHome} />;
     case "rules":
       return <RulesView onBack={returnHome} />;
     case "city":
@@ -81,6 +85,7 @@ export function App() {
           onCity={() => openPage("city")}
           onPlay={() => openPage("game")}
           onRules={() => openPage("rules")}
+          onUpdates={() => openPage("updates")}
         />
       );
   }

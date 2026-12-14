@@ -19,7 +19,7 @@ android {
         applicationId = "org.billiardhex.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2
         versionName = packageMetadata["version"] as String
     }
 
@@ -54,6 +54,7 @@ val buildWeb by tasks.registering(Exec::class) {
     inputs.dir(repository.dir("docs/media"))
     inputs.files(
         packageJson,
+        repository.file("update.md"),
         repository.file("package-lock.json"),
         repository.file("index.html"),
         repository.file("vite.config.ts"),
