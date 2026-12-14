@@ -35,6 +35,12 @@ android {
 
 dependencies {
     implementation("androidx.activity:activity:1.8.1")
+
+    // Kotlin 1.8 起已将 JDK 7/8 扩展合入标准库，旧版扩展包会带入重复类。
+    constraints {
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.0")
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.0")
+    }
 }
 
 val buildWeb by tasks.registering(Exec::class) {
