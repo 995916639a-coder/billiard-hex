@@ -1,0 +1,52 @@
+.tier-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tier-choice {
+  padding-inline: 4px;
+  color: var(--tier-color);
+}
+
+.card-choice {
+  display: grid;
+  gap: 4px;
+  padding-block: 12px;
+  text-align: start;
+  line-height: 1.5;
+}
+
+.card-tier {
+  display: block;
+  color: var(--tier-color);
+  font-size: 0.875rem;
+}
+
+.selected-cards {
+  display: grid;
+  gap: 14px;
+  padding-left: 22px;
+  margin: 0;
+}
+
+.selected-card-title,
+.round-counter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.round-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.round-controls output {
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { cards } from "../src/function/game/cards.ts";
+import {
+  TIERS,
+  createGame,
+  drawCards,
+  drawTierOrder,
+  getAvailableCards,
+  removeCard,
+  selectCard,
+  updateRound,
+} from "../src/function/game/index.ts";
+
+function card(id: number) {
+  const found = cards.find((item) => item.id === id);
+  assert.ok(found, `Missing migrated card ${id}`);
+  return found;
+}
+
+test("migrated cards keep unique IDs and their original tier counts", () => {
+  assert.equal(new Set(cards.map(({ id }) => id)).size, 52);
+  assert.deepEqual(TIERS.map((tier) => cards.filter((item) => item.tier === tier).length), [18, 16, 18]);
+});
+
+test("the candidate pool enforces phase restrictions and excludes selected cards", () => {
+  const ids = (selected: ReturnType<typeof card>[]) => TIERS.flatMap((tier) => (
+    getAvailableCards(tier, selected).map(({ id }) => id)
+  ));
+
+  const first = ids([]);
+  for (const id of [20, 35, 51, 50]) assert.ok(first.includes(id));
+  for (const id of [37, 45, 46]) assert.ok(!first.includes(id));
+
+  const second = ids([card(1)]);
+  for (const id of [37, 45, 46, 50]) assert.ok(second.includes(id));
+  for (const id of [1, 20, 35, 51]) assert.ok(!second.includes(id));
+
+  const third = ids([card(1), card(2)]);
+  assert.ok(third.includes(37));
+  assert.ok(!third.includes(50));
+  assert.deepEqual(ids([card(1), card(2), card(3)]), []);
+});
+
+test("a draw returns three different cards from the requested tier", () => {
+  const game = selectCard(createGame(), card(1));
+  const drawn = drawCards("silver", game, () => 0);
+  assert.deepEqual(drawn.map(({ id }) => id), [2, 3, 5]);
+  assert.ok(drawn.every(({ tier }) => tier === "silver"));
+  assert.equal(game.selected.length, 1);
+});
+
+test("city draws retain the original probability boundaries", () => {
+  const rolls = [0.3999, 0.4, 0.75][Symbol.iterator]();
+  assert.deepEqual(drawTierOrder(() => Number(rolls.next().value)), ["prismatic", "gold", "silver"]);
+  assert.deepEqual(drawTierOrder(() => 0.7499), ["gold", "gold", "gold"]);
+});
+
+test("confirming a card enforces the selection limit and removing a card reopens a stage", () => {
+  const first = selectCard(createGame(), card(1));
+  assert.equal(selectCard(first, card(1)), first);
+  const full = [2, 3].reduce((game, id) => selectCard(game, card(id)), first);
+  assert.equal(selectCard(full, card(5)), full);
+  const updated = selectCard(removeCard(full, 2), card(5));
+  assert.deepEqual(updated.selected.map(({ id }) => id), [1, 3, 5]);
+});
+
+test("round counters stay independent and never go below zero", () => {
+  const initial = createGame();
+  const incremented = updateRound(initial, 1, "increase");
+  assert.deepEqual(initial.rounds, [0, 0, 0]);
+  assert.deepEqual(incremented.rounds, [0, 1, 0]);
+  assert.deepEqual(updateRound(incremented, 0, "decrease").rounds, [0, 1, 0]);
+  assert.deepEqual(updateRound(incremented, 1, "decrease").rounds, [0, 0, 0]);
+  assert.deepEqual(updateRound(incremented, 1, "reset").rounds, [0, 0, 0]);
+});
