@@ -17,6 +17,8 @@ Gradle 构建时会生成界面产物并打入 `android/app/build/outputs/apk/de
 
 ## GitHub Actions
 
+检查和发布任务均在配置 JDK 17 后使用 `android-actions/setup-android` 准备 Android 命令行工具、SDK Platform 35 和 Build Tools 35.0.0。发布任务从 `ANDROID_HOME` 下的同一版本构建工具目录调用 `zipalign` 和 `apksigner`。
+
 | 触发条件 | 操作 |
 | --- | --- |
 | 面向 `main` 的 Pull Request | 安装锁定依赖，检查类型和规则测试，构建调试 APK。 |

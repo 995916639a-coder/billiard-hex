@@ -24,8 +24,10 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: gradle
-      - name: Install Android SDK packages
-        run: sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -72,8 +74,10 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: gradle
-      - name: Install Android SDK packages
-        run: sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
       - run: npm ci
       - name: Build release APK
         working-directory: android
