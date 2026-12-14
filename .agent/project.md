@@ -10,7 +10,7 @@
 | `index.html`、`src/main.tsx` | Android 应用内界面和浏览器预览共用的 React 入口。 |
 | `phone-preview.html` | 浏览器验收用的手机尺寸预览，提供重播启动页的入口。 |
 | `src/app/` | 应用导航、跨页面的对局状态和全局样式。 |
-| `src/views/` | 按启动页、大厅、玩法说明、城邦选择和对局划分页面，处理展示和交互。 |
+| `src/views/` | 按启动页、大厅、版本更新说明、玩法说明、城邦选择和对局划分页面，处理展示和交互。 |
 | `src/function/` | 按能力组织纯 TypeScript 规则，包含卡池、抽卡和回合计数。 |
 | `tests/` | 对局规则的回归测试。 |
 | `.github/workflows/` | GitHub 的检查、APK 构建及发布。 |
@@ -28,7 +28,7 @@
 
 - `package.json` 保存用户看到的版本号，Android `versionName` 由 Gradle 读取。升级时同步更新 `package-lock.json`、`android/app/build.gradle.kts` 中的 `versionCode` 和 `update.md`。正式包沿用同一应用 ID 和签名，`versionCode` 每次发布递增。
 - 小修复增加补丁号，新增主要功能增加次版本号并归零补丁号。Android 重构从 `1.0.0` 开始，`0.1.0` 记录旧网页阶段。
-- `update.md` 按版本倒序记录用户能感知的变化。保留形如 `### 1.0.0 · 标题` 的小节标题，发布流程会提取相应小节。`README.md` 面向应用使用者，开发细节写入 `docs/`。
+- 应用内「更新」和 GitHub Release 共用 `update.md`。按版本倒序记录用户能感知的变化，保留形如 `### 1.0.0 · 标题` 的小节标题，每条说明用 `- ` 开头并独占一行。`README.md` 面向应用使用者，开发细节写入 `docs/`。
 
 ## 自动发布
 

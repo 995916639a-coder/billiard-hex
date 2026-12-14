@@ -10,6 +10,7 @@ type HomeViewProps = {
   onCity: () => void;
   onPlay: () => void;
   onRules: () => void;
+  onUpdates: () => void;
 };
 
 function Arrow() {
@@ -21,7 +22,7 @@ function Arrow() {
   );
 }
 
-export function HomeView({ version, game, onCity, onPlay, onRules }: HomeViewProps) {
+export function HomeView({ version, game, onCity, onPlay, onRules, onUpdates }: HomeViewProps) {
   const continuing = game.selected.length > 0 || game.rounds.some((value) => value > 0);
   return (
     <main className="home">
@@ -30,13 +31,22 @@ export function HomeView({ version, game, onCity, onPlay, onRules }: HomeViewPro
           <img src={mark} width="40" height="40" alt="" />
           HEX POOL
         </div>
-        <button type="button" className="home-help" onClick={onRules} aria-label="玩法说明">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
-          </svg>
-          玩法
-        </button>
+        <nav className="home-info" aria-label="应用说明">
+          <button type="button" onClick={onUpdates} aria-label="版本更新说明">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+              <path d="M3 4v5h5M3 9a9.25 9.25 0 1 1 .6 7M12 7v5l3 2" />
+            </svg>
+            更新
+          </button>
+          <button type="button" onClick={onRules} aria-label="玩法说明">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+            </svg>
+            玩法
+          </button>
+        </nav>
       </header>
       <div className="home-content">
         <h1><img src={title} width="1121" height="250" alt="海克斯台球" /></h1>

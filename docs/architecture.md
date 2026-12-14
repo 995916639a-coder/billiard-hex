@@ -6,7 +6,8 @@ Android 应用和 Vite 预览共用 `index.html` 与 `src/main.tsx`。Gradle 调
 | --- | --- | --- |
 | 应用 | `src/app/App.tsx` | 控制启动页和大厅导航，持有本局选卡与计数状态，将更新回调交给页面。 |
 | 启动页 | `src/views/splash/SplashView.tsx` | 显示产品标志，点按或计时结束时进入大厅。 |
-| 大厅 | `src/views/home/HomeView.tsx` | 根据对局进度展示开局或继续入口，提供城邦选择和玩法说明。 |
+| 大厅 | `src/views/home/HomeView.tsx` | 根据对局进度展示开局或继续入口，提供城邦选择、版本更新和玩法说明。 |
+| 更新 | `src/views/updates/UpdatesView.tsx` | 离线展示 `update.md` 中的版本记录并标记当前版本。 |
 | 玩法 | `src/views/rules/RulesView.tsx` | 说明开局、抽卡和计数流程。 |
 | 城邦 | `src/views/city/CityView.tsx` | 调用规则模块抽取并显示三个等级。 |
 | 对局 | `src/views/game/GameView.tsx` | 选等级、抽卡、确认和清空选择，展示回合计数。 |

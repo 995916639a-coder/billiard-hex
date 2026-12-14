@@ -1,0 +1,99 @@
+.updates {
+  padding: 12px clamp(20px, 6.4vw, 32px) 36px;
+  gap: 28px;
+}
+
+.updates-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+}
+
+.updates-back:active {
+  color: var(--action);
+}
+
+.updates-history section {
+  position: relative;
+  padding-left: 28px;
+}
+
+.updates-history section:not(:last-child) {
+  padding-bottom: 28px;
+}
+
+.updates-history section:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 24px;
+  bottom: 0;
+  width: 1px;
+  background: var(--surface-border);
+}
+
+.updates-history section::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+
+.updates-history [aria-current]::after {
+  inset: 3px auto auto 0;
+  width: 15px;
+  height: 19px;
+  border-radius: 0;
+  background: var(--action);
+  clip-path: polygon(50% 0, 65% 37%, 100% 50%, 65% 63%, 50% 100%, 35% 63%, 0 50%, 35% 37%);
+}
+
+.updates-version {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  line-height: 25px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+[aria-current] .updates-version {
+  color: var(--action);
+}
+
+.updates-version span {
+  font-size: .75rem;
+  line-height: 1.6;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.updates-history h2 {
+  margin: 6px 0;
+  font-size: 1.18rem;
+}
+
+.updates-history ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.updates-history li + li {
+  margin-top: 8px;
+}
