@@ -45,6 +45,7 @@ val buildWeb by tasks.registering(Exec::class) {
         commandLine("npm", "run", "build")
     }
     inputs.dir(repository.dir("src"))
+    inputs.dir(repository.dir("docs/media"))
     inputs.files(
         packageJson,
         repository.file("package-lock.json"),

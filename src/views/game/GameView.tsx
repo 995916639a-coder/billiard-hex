@@ -40,7 +40,7 @@ export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundCha
   return (
     <main className="screen">
       <header className="screen-header">
-        <button className="action" type="button" onClick={onBack}>返回首页</button>
+        <button className="action" type="button" onClick={onBack}>返回大厅</button>
         <h1>本局海克斯</h1>
       </header>
 

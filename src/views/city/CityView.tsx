@@ -10,7 +10,7 @@ export function CityView({ onBack }: { onBack: () => void }) {
   return (
     <main className="screen">
       <header className="screen-header">
-        <button className="action" type="button" onClick={onBack}>返回首页</button>
+        <button className="action" type="button" onClick={onBack}>返回大厅</button>
         <h1>城邦选择</h1>
       </header>
       <section className="panel">

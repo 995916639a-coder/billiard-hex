@@ -1,13 +1,15 @@
 :root {
   color-scheme: dark;
   font-family: system-ui, sans-serif;
-  color: #f1f5f2;
-  background: #101b17;
-  --text-secondary: #adbbb3;
-  --surface: #182720;
-  --surface-border: #34483d;
-  --action: #95e7b5;
-  --action-text: #102218;
+  --ink: #242b43;
+  --paper: #f9eee3;
+  --text-secondary: #c0c7df;
+  --surface: #303957;
+  --surface-border: #596487;
+  --action: #ff805b;
+  --action-text: #161b32;
+  color: var(--paper);
+  background: var(--ink);
 }
 
 *, *::before, *::after {
@@ -20,6 +22,9 @@ body {
 
 button {
   font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .screen {
@@ -79,7 +84,7 @@ button {
   font-weight: 650;
 }
 
-.action:focus-visible {
+button:focus-visible {
   outline: 2px solid var(--action);
   outline-offset: 3px;
 }

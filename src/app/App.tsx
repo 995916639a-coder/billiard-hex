@@ -4,14 +4,17 @@ import { createGame, removeCard, selectCard, updateRound } from "../function/gam
 import { CityView } from "../views/city/CityView";
 import { GameView } from "../views/game/GameView";
 import { HomeView } from "../views/home/HomeView";
+import { RulesView } from "../views/rules/RulesView";
+import { SplashView } from "../views/splash/SplashView";
 import "./app.css";
 
-type Page = "home" | "city" | "game";
+type Page = "home" | "city" | "game" | "rules";
 
 function currentPage(): Page {
   switch (window.location.hash) {
     case "#city": return "city";
     case "#game": return "game";
+    case "#rules": return "rules";
     default: return "home";
   }
 }
@@ -19,9 +22,15 @@ function currentPage(): Page {
 export function App() {
   const [page, setPage] = useState(currentPage);
   const [game, setGame] = useState(createGame);
+  const [launching, setLaunching] = useState(() =>
+    page === "home" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   useEffect(() => {
-    const syncPage = () => setPage(currentPage());
+    const syncPage = () => {
+      setLaunching(false);
+      setPage(currentPage());
+    };
     window.addEventListener("hashchange", syncPage);
     window.addEventListener("popstate", syncPage);
     return () => {
@@ -30,7 +39,7 @@ export function App() {
     };
   }, []);
 
-  function openPage(next: "city" | "game") {
+  function openPage(next: Exclude<Page, "home">) {
     window.history.pushState({ fromHome: true }, "", `#${next}`);
     setPage(next);
   }
@@ -44,7 +53,13 @@ export function App() {
     }
   }
 
+  if (launching) {
+    return <SplashView onFinish={() => setLaunching(false)} />;
+  }
+
   switch (page) {
+    case "rules":
+      return <RulesView onBack={returnHome} />;
     case "city":
       return <CityView onBack={returnHome} />;
     case "game":
@@ -59,6 +74,14 @@ export function App() {
         />
       );
     default:
-      return <HomeView version={version} onCity={() => openPage("city")} onPlay={() => openPage("game")} />;
+      return (
+        <HomeView
+          version={version}
+          game={game}
+          onCity={() => openPage("city")}
+          onPlay={() => openPage("game")}
+          onRules={() => openPage("rules")}
+        />
+      );
   }
 }

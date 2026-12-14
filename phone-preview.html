@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>海克斯台球 · 手机预览</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #101425;
+        color: #c0c7df;
+      }
+
+      body {
+        box-sizing: border-box;
+        display: grid;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 16px;
+        place-items: center;
+      }
+
+      figure {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        margin: 0;
+      }
+
+      .phone {
+        overflow: hidden;
+        border-radius: 24px;
+        background: #242b43;
+        box-shadow: 0 0 0 1px #556080, 0 16px 48px #0006;
+      }
+
+      iframe {
+        display: block;
+        border: 0;
+        transform-origin: top left;
+      }
+
+      figcaption {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 0.875rem;
+        line-height: 20px;
+      }
+
+      button {
+        background: transparent;
+        color: #ff987b;
+        border: 0;
+        font: inherit;
+        cursor: pointer;
+        padding: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <figure>
+      <div class="phone">
+        <iframe src="./index.html" title="海克斯台球手机预览" width="390" height="844"></iframe>
+      </div>
+      <figcaption>
+        390 × 844
+        <button type="button" title="重新启动并重置预览中的对局">重播启动页</button>
+      </figcaption>
+    </figure>
+
+    <script>
+      const phone = document.querySelector(".phone");
+      const frame = phone.querySelector("iframe");
+      const width = Number(frame.width);
+      const height = Number(frame.height);
+
+      function fitPhone() {
+        const availableWidth = document.documentElement.clientWidth - 32;
+        const availableHeight = window.innerHeight - 76;
+        const scale = Math.max(0.1, Math.min(1, availableWidth / width, availableHeight / height));
+        phone.style.width = `${width * scale}px`;
+        phone.style.height = `${height * scale}px`;
+        frame.style.transform = `scale(${scale})`;
+      }
+
+      fitPhone();
+      window.addEventListener("resize", fitPhone);
+      document.querySelector("button").addEventListener("click", () => {
+        frame.src = frame.getAttribute("src");
+      });
+    </script>
+  </body>
+</html>
