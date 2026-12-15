@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 public final class MainActivity extends ComponentActivity {
     private WebView webView;
+    private UpdateController updates;
 
     @Override
     @SuppressLint("SetJavaScriptEnabled")
@@ -39,6 +40,8 @@ public final class MainActivity extends ComponentActivity {
         settings.setJavaScriptEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        updates = new UpdateController(this, webView);
+        webView.addJavascriptInterface(updates, "BilliardUpdates");
 
         OnBackPressedCallback webBack = new OnBackPressedCallback(false) {
             @Override
@@ -58,6 +61,18 @@ public final class MainActivity extends ComponentActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        updates.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        updates.onPause();
+        super.onPause();
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         webView.saveState(state);
@@ -65,6 +80,8 @@ public final class MainActivity extends ComponentActivity {
 
     @Override
     protected void onDestroy() {
+        updates.close();
+        webView.removeJavascriptInterface("BilliardUpdates");
         ((FrameLayout) webView.getParent()).removeView(webView);
         webView.destroy();
         super.onDestroy();
