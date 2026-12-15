@@ -19,7 +19,7 @@ android {
         applicationId = "org.billiardhex.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
+        versionCode = 4
         versionName = packageMetadata["version"] as String
     }
 
@@ -35,6 +35,7 @@ android {
 
 dependencies {
     implementation("androidx.activity:activity:1.8.1")
+    testImplementation("junit:junit:4.13.2")
 
     // Kotlin 1.8 起已将 JDK 7/8 扩展合入标准库，旧版扩展包会带入重复类。
     constraints {

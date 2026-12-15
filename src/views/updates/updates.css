@@ -97,3 +97,66 @@
 .updates-history li + li {
   margin-top: 8px;
 }
+
+.update-check {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #c6ad7880;
+  border-radius: 12px;
+  background: linear-gradient(125deg, #203954, #111d30);
+  color: #d0daeb;
+  font-size: .92rem;
+  line-height: 1.6;
+}
+
+.update-heading, .update-actions, .update-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.update-heading h2, .update-check p {
+  margin: 0;
+}
+
+.update-heading h2 {
+  color: #fff1d8;
+  font-size: 1.18rem;
+}
+
+.update-notes {
+  border-top: 1px solid #ffffff2e;
+  padding-top: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.update-progress progress {
+  flex: 1;
+  min-width: 0;
+  accent-color: #edcc90;
+}
+
+.update-check button {
+  min-height: 46px;
+  padding: 8px 14px;
+  background: #edcc90;
+  border: 0;
+  border-radius: 7px;
+  color: #161b32;
+  font-weight: 650;
+}
+
+.update-check .update-link, .update-check a {
+  padding-inline: 0;
+  background: transparent;
+  font-weight: 500;
+  color: #c7e6ff;
+}
+
+.update-warning {
+  color: #ffdb9e;
+}

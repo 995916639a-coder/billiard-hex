@@ -1,6 +1,9 @@
-import { useState } from "react";
-import { MAX_PICKS, TIERS, drawCards } from "../../function/game";
-import type { Game, HexCard, RoundAction, RoundIndex, Tier } from "../../function/game";
+import { useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
+import { MAX_PICKS, STAGE_GOALS, drawCards, nextStage } from "../../function/game";
+import type { Game, HexCard, RoundAction, RoundIndex } from "../../function/game";
+import { DrawHeader } from "../draw/DrawHeader";
+import { playCue } from "../draw/sound";
+import { CardMedal } from "./CardMedal";
 import { tierLabels } from "../tierLabels";
 import { RoundCounters } from "./RoundCounters";
 import "./game.css";
@@ -14,75 +17,115 @@ type GameViewProps = {
   onRoundChange: (index: RoundIndex, action: RoundAction) => void;
 };
 
-export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundChange }: GameViewProps) {
-  const [offer, setOffer] = useState<readonly HexCard[] | null>(null);
-  const canDraw = game.selected.length < MAX_PICKS;
+type Offer = {
+  stage: NonNullable<ReturnType<typeof nextStage>>;
+  cards: readonly HexCard[];
+  chosen?: HexCard;
+};
 
-  function draw(tier: Tier) {
-    setOffer(drawCards(tier, game));
+export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundChange }: GameViewProps) {
+  const [offer, setOffer] = useState<Offer | null>(null);
+  const stage = nextStage(game);
+  const picked = game.selected.filter(Boolean).length;
+  const drawing = !!offer;
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [drawing]);
+
+  useEffect(() => {
+    if (!offer?.chosen) return;
+    const timer = window.setTimeout(() => setOffer(null), 640);
+    return () => window.clearTimeout(timer);
+  }, [offer]);
+
+  function deal() {
+    if (!stage) return;
+    const cards = drawCards(game);
+    playCue("deal", cards.map((card) => card.tier));
+    setOffer({ stage, cards });
   }
 
   function choose(card: HexCard) {
+    if (!offer || offer.chosen) return;
     onSelect(card);
-    setOffer(null);
+    playCue("pick", [card.tier]);
+    setOffer(window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? null
+      : { ...offer, chosen: card });
   }
 
-  function remove(id: number) {
-    onRemove(id);
-    setOffer(null);
-  }
-
-  function clear() {
-    onClear();
-    setOffer(null);
+  if (offer) {
+    const { stage, chosen, cards } = offer;
+    return (
+      <main className="draw draft">
+        <DrawHeader title="选择海克斯" backLabel="取消抽卡" onBack={() => setOffer(null)} locked={!!chosen}
+          subtitle={chosen ? `已选定 · ${chosen.name}` : `第${"一二三"[stage.index]}阶段 · ${stage.goal} 球 · ${tierLabels[stage.tier]}`} />
+        <section className="draft-cards" aria-label="选择一张海克斯">
+          {cards.length === 0 && <p>当前阶段没有可抽取的卡片。</p>}
+          {cards.map((card) => (
+            <button className="card-choice" key={card.id} type="button" data-tier={card.tier}
+              disabled={!!chosen} data-picked={chosen && chosen.id === card.id} onClick={() => choose(card)}>
+              <span className="card-face">
+                <CardMedal id={card.id} />
+                <span className="card-copy">
+                  <strong>{card.name}</strong>
+                  <span className="card-description">{card.description}</span>
+                </span>
+              </span>
+              {chosen?.id === card.id && (
+                <span className="pick-burst" aria-hidden="true">
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <i key={i} style={{ "--angle": `${i * 30}deg` } as CSSProperties} />
+                  ))}
+                </span>
+              )}
+            </button>
+          ))}
+        </section>
+        <p className="draft-hint">{chosen ? "强化已选定" : "轻触一张卡牌，获得强化"}</p>
+      </main>
+    );
   }
 
   return (
-    <main className="screen">
+    <main className="screen match">
       <header className="screen-header">
         <button className="action" type="button" onClick={onBack}>返回大厅</button>
         <h1>本局海克斯</h1>
       </header>
 
-      {canDraw && (
-        <section className="panel">
-          <h2>第 {game.selected.length + 1} 阶段 · {offer ? "选择一张海克斯" : "选择等级"}</h2>
-          {offer ? (
-            <>
-              {offer.length === 0 && <p>当前阶段没有可抽取的卡片。</p>}
-              {offer.map((card) => (
-                <button className="action card-choice" key={card.id} type="button" data-tier={card.tier} onClick={() => choose(card)}>
-                  <span className="card-tier">{tierLabels[card.tier]}</span>
-                  <strong>{card.name}</strong>
-                  <span>{card.description}</span>
-                </button>
-              ))}
-              <button className="action" type="button" onClick={() => setOffer(null)}>返回选择等级</button>
-            </>
-          ) : (
-            <div className="tier-choices">
-              {TIERS.map((tier) => (
-                <button className="action tier-choice" type="button" key={tier} data-tier={tier} onClick={() => draw(tier)}>
-                  {tierLabels[tier]}
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
+      <section className="panel">
+        <h2>本局城邦</h2>
+        <ol className="game-stages">
+          {game.order?.map((tier, index) => (
+            <li key={index} data-tier={tier} aria-current={index === stage?.index ? "step" : undefined}>
+              <span>{STAGE_GOALS[index]} 球</span>
+              <strong>{tierLabels[tier]}</strong>
+              <small>{game.selected[index] ? "已选" : index === stage?.index ? "当前阶段" : "待抽取"}</small>
+            </li>
+          ))}
+        </ol>
+        {stage && (
+          <button type="button" className="action action-primary" onClick={deal}>
+            满 {stage.goal} 球 · 抽取{tierLabels[stage.tier]}海克斯
+          </button>
+        )}
+      </section>
 
       <section className="panel">
-        <h2>已选海克斯 ({game.selected.length}/{MAX_PICKS})</h2>
-        {game.selected.length > 0 && (
+        <h2>已选海克斯 ({picked}/{MAX_PICKS})</h2>
+        {picked > 0 && (
           <ol className="selected-cards">
-            {game.selected.map((card) => (
-              <li key={card.id}>
-                <div className="selected-card-title">
-                  <div data-tier={card.tier}>
+            {game.selected.map((card, index) => card && (
+              <li key={card.id} value={index + 1}>
+                <div className="selected-card-title" data-tier={card.tier}>
+                  <CardMedal id={card.id} />
+                  <div>
                     <span className="card-tier">{tierLabels[card.tier]}</span>
                     <strong>{card.name}</strong>
                   </div>
-                  <button className="action" type="button" aria-label={`移除${card.name}`} onClick={() => remove(card.id)}>
+                  <button className="action" type="button" aria-label={`移除${card.name}`} onClick={() => onRemove(card.id)}>
                     移除
                   </button>
                 </div>
@@ -91,9 +134,7 @@ export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundCha
             ))}
           </ol>
         )}
-        {(game.selected.length > 0 || game.rounds.some((round) => round > 0)) && (
-          <button className="action" type="button" onClick={clear}>清空本局</button>
-        )}
+        <button className="action" type="button" onClick={onClear}>清空本局</button>
       </section>
 
       <RoundCounters values={game.rounds} onChange={onRoundChange} />

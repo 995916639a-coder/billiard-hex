@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { version } from "../../package.json";
-import { createGame, removeCard, selectCard, updateRound } from "../function/game";
+import { confirmCity, createGame, removeCard, selectCard, updateRound } from "../function/game";
 import { CityView } from "../views/city/CityView";
 import { GameView } from "../views/game/GameView";
 import { HomeView } from "../views/home/HomeView";
@@ -9,11 +9,11 @@ import { SplashView } from "../views/splash/SplashView";
 import { UpdatesView } from "../views/updates/UpdatesView";
 import "./app.css";
 
-type Page = "home" | "city" | "game" | "rules" | "updates";
+type Page = "home" | "game" | "rules" | "updates";
 
 function currentPage(): Page {
   switch (window.location.hash) {
-    case "#city": return "city";
+    case "#city":
     case "#game": return "game";
     case "#rules": return "rules";
     case "#updates": return "updates";
@@ -64,9 +64,15 @@ export function App() {
       return <UpdatesView version={version} onBack={returnHome} />;
     case "rules":
       return <RulesView onBack={returnHome} />;
-    case "city":
-      return <CityView onBack={returnHome} />;
     case "game":
+      if (!game.order) {
+        return (
+          <CityView
+            onBack={returnHome}
+            onConfirm={(order) => setGame((current) => confirmCity(current, order))}
+          />
+        );
+      }
       return (
         <GameView
           game={game}
@@ -82,7 +88,6 @@ export function App() {
         <HomeView
           version={version}
           game={game}
-          onCity={() => openPage("city")}
           onPlay={() => openPage("game")}
           onRules={() => openPage("rules")}
           onUpdates={() => openPage("updates")}

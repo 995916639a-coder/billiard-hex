@@ -1,31 +1,56 @@
 import { useState } from "react";
-import { drawTierOrder } from "../../function/game";
-import type { Tier } from "../../function/game";
+import { drawTierOrder, STAGE_GOALS, type TierOrder } from "../../function/game";
+import { DrawHeader } from "../draw/DrawHeader";
+import { playCue } from "../draw/sound";
 import { tierLabels } from "../tierLabels";
 import "./city.css";
 
-export function CityView({ onBack }: { onBack: () => void }) {
-  const [tiers, setTiers] = useState<readonly Tier[]>([]);
+type CityViewProps = {
+  onBack: () => void;
+  onConfirm: (order: TierOrder) => void;
+};
+
+export function CityView({ onBack, onConfirm }: CityViewProps) {
+  const [order, setOrder] = useState<TierOrder | null>(null);
+  const [deal, setDeal] = useState(0);
+
+  function roll() {
+    const next = drawTierOrder();
+    setOrder(next);
+    setDeal((value) => value + 1);
+    playCue("deal", next);
+  }
 
   return (
-    <main className="screen">
-      <header className="screen-header">
-        <button className="action" type="button" onClick={onBack}>返回大厅</button>
-        <h1>城邦选择</h1>
-      </header>
-      <section className="panel">
-        <h2>本局等级顺序</h2>
-        <div aria-live="polite">
-          {tiers.length > 0 && (
-            <ol className="city-results">
-              {tiers.map((tier, index) => <li key={index} data-tier={tier}>{tierLabels[tier]}</li>)}
-            </ol>
-          )}
-        </div>
-        <button className="action action-primary" type="button" onClick={() => setTiers(drawTierOrder())}>
-          {tiers.length > 0 ? "再抽一次" : "开始抽取"}
-        </button>
-      </section>
+    <main className="draw city">
+      <DrawHeader title="城邦选择" backLabel="返回大厅" onBack={onBack}
+        subtitle="开球前抽取城邦，确定三个阶段的海克斯等级" />
+      <ol className="city-results" aria-live="polite" aria-atomic="true">
+        {STAGE_GOALS.map((goal, index) => {
+          const tier = order?.[index];
+          return (
+            <li key={goal} data-tier={tier}>
+              <div className="city-card" key={deal}>
+                <span aria-hidden="true">{"ⅠⅡⅢ"[index]}</span>
+                <strong>{tier ? tierLabels[tier] : "待抽取"}</strong>
+              </div>
+              <div className="city-goal"><b>{goal}</b> 球</div>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="city-actions">
+        {order ? (
+          <button type="button" className="action action-primary" onClick={() => onConfirm(order)}>
+            确认城邦，进入对局
+          </button>
+        ) : (
+          <button type="button" className="action action-primary" onClick={roll}>抽取城邦</button>
+        )}
+        {order
+          ? <button type="button" className="draw-secondary" onClick={roll}>重新抽取</button>
+          : <p>确认前可以重新抽取</p>}
+      </div>
     </main>
   );
 }

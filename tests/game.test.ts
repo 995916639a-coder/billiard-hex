@@ -3,10 +3,12 @@ import { test } from "node:test";
 import { cards } from "../src/function/game/cards.ts";
 import {
   TIERS,
+  confirmCity,
   createGame,
   drawCards,
   drawTierOrder,
   getAvailableCards,
+  nextStage,
   removeCard,
   selectCard,
   updateRound,
@@ -23,10 +25,48 @@ test("migrated cards keep unique IDs and their original tier counts", () => {
   assert.deepEqual(TIERS.map((tier) => cards.filter((item) => item.tier === tier).length), [18, 16, 18]);
 });
 
+test("drawing and choosing are blocked until the city is confirmed", () => {
+  const initial = createGame();
+  assert.equal(nextStage(initial), null);
+  assert.deepEqual(getAvailableCards(initial), []);
+  assert.deepEqual(drawCards(initial), []);
+  assert.equal(selectCard(initial, card(1)), initial);
+  const game = confirmCity(initial, TIERS);
+  assert.equal(confirmCity(game, ["gold", "silver", "gold"]), game);
+  assert.equal(selectCard(game, card(22)), game);
+  assert.equal(initial.order, null);
+});
+
+test("all 27 city orders bind draws and replacement picks to their stages", () => {
+  for (const a of TIERS) for (const b of TIERS) for (const c of TIERS) {
+    const order = [a, b, c] as const;
+    let game = confirmCity(createGame(), order);
+    for (const [index, tier] of order.entries()) {
+      assert.deepEqual(nextStage(game), { index, tier, goal: (index + 1) * 5 });
+      const drawn = drawCards(game, () => 0);
+      assert.equal(drawn.length, 3);
+      assert.ok(drawn.every((card) => card.tier === tier));
+      game = selectCard(game, drawn[0]);
+    }
+    assert.equal(nextStage(game), null);
+    assert.deepEqual(drawCards(game), []);
+    for (const [index, picked] of game.selected.entries()) {
+      assert.ok(picked);
+      const removed = removeCard(game, picked.id);
+      assert.equal(nextStage(removed)?.index, index);
+      assert.equal(nextStage(removed)?.tier, order[index]);
+      assert.deepEqual(selectCard(removed, picked), game);
+    }
+  }
+});
+
 test("the candidate pool enforces phase restrictions and excludes selected cards", () => {
-  const ids = (selected: ReturnType<typeof card>[]) => TIERS.flatMap((tier) => (
-    getAvailableCards(tier, selected).map(({ id }) => id)
-  ));
+  const ids = (selected: ReturnType<typeof card>[]) => TIERS.flatMap((tier) => {
+    const game = selected.reduce(selectCard, confirmCity(createGame(), [
+      selected[0]?.tier ?? tier, selected[1]?.tier ?? tier, selected[2]?.tier ?? tier,
+    ]));
+    return getAvailableCards(game).map(({ id }) => id);
+  });
 
   const first = ids([]);
   for (const id of [20, 35, 51, 50]) assert.ok(first.includes(id));
@@ -43,11 +83,11 @@ test("the candidate pool enforces phase restrictions and excludes selected cards
 });
 
 test("a draw returns three different cards from the requested tier", () => {
-  const game = selectCard(createGame(), card(1));
-  const drawn = drawCards("silver", game, () => 0);
+  const game = selectCard(confirmCity(createGame(), drawTierOrder(() => 0.9)), card(1));
+  const drawn = drawCards(game, () => 0);
   assert.deepEqual(drawn.map(({ id }) => id), [2, 3, 5]);
   assert.ok(drawn.every(({ tier }) => tier === "silver"));
-  assert.equal(game.selected.length, 1);
+  assert.deepEqual(game.selected, [card(1), null, null]);
 });
 
 test("city draws retain the original probability boundaries", () => {
@@ -57,12 +97,12 @@ test("city draws retain the original probability boundaries", () => {
 });
 
 test("confirming a card enforces the selection limit and removing a card reopens a stage", () => {
-  const first = selectCard(createGame(), card(1));
+  const first = selectCard(confirmCity(createGame(), drawTierOrder(() => 0.9)), card(1));
   assert.equal(selectCard(first, card(1)), first);
   const full = [2, 3].reduce((game, id) => selectCard(game, card(id)), first);
   assert.equal(selectCard(full, card(5)), full);
   const updated = selectCard(removeCard(full, 2), card(5));
-  assert.deepEqual(updated.selected.map(({ id }) => id), [1, 3, 5]);
+  assert.deepEqual(updated.selected.map((item) => item?.id), [1, 5, 3]);
 });
 
 test("round counters stay independent and never go below zero", () => {

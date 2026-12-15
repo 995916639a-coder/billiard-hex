@@ -1,7 +1,9 @@
 import { cards } from "./cards.ts";
 import type { HexCard, Tier } from "./cards.ts";
 
-export const MAX_PICKS = 3;
+export const STAGE_GOALS = [5, 10, 15] as const;
+export const MAX_PICKS = STAGE_GOALS.length;
+export type TierOrder = readonly [Tier, Tier, Tier];
 const DRAW_SIZE = 3;
 const firstStageOnly = [20, 35, 51];
 const excludedFromFirstStage = [37, 45, 46];
@@ -12,21 +14,34 @@ export type RoundIndex = typeof ROUND_INDICES[number];
 export type RoundAction = "increase" | "decrease" | "reset";
 
 export type Game = Readonly<{
-  selected: readonly HexCard[];
+  order: TierOrder | null;
+  selected: readonly (HexCard | null)[];
   rounds: readonly [number, number, number];
 }>;
 
 export function createGame(): Game {
-  return { selected: [], rounds: [0, 0, 0] };
+  return { order: null, selected: [null, null, null], rounds: [0, 0, 0] };
 }
 
-export function getAvailableCards(tier: Tier, selected: readonly HexCard[]): HexCard[] {
-  if (selected.length >= MAX_PICKS) return [];
+export function confirmCity(game: Game, order: TierOrder): Game {
+  return game.order ? game : { ...game, order };
+}
 
-  const stage = selected.length + 1;
-  const selectedIds = new Set(selected.map((card) => card.id));
+// Each pick belongs to a fixed stage. Removing one must not move later picks.
+export function nextStage(game: Game) {
+  const index = game.selected.indexOf(null);
+  if (!game.order || index < 0) return null;
+  return { index, tier: game.order[index], goal: STAGE_GOALS[index] };
+}
+
+export function getAvailableCards(game: Game): HexCard[] {
+  const next = nextStage(game);
+  if (!next) return [];
+
+  const stage = next.index + 1;
+  const selectedIds = new Set(game.selected.map((card) => card?.id));
   return cards.filter(({ id, tier: cardTier }) => (
-    cardTier === tier
+    cardTier === next.tier
     && !selectedIds.has(id)
     && (stage === 1 || !firstStageOnly.includes(id))
     && (stage !== 1 || !excludedFromFirstStage.includes(id))
@@ -34,8 +49,8 @@ export function getAvailableCards(tier: Tier, selected: readonly HexCard[]): Hex
   ));
 }
 
-export function drawCards(tier: Tier, game: Game, random = Math.random): HexCard[] {
-  const pool = getAvailableCards(tier, game.selected);
+export function drawCards(game: Game, random = Math.random): HexCard[] {
+  const pool = getAvailableCards(game);
   const count = Math.min(DRAW_SIZE, pool.length);
 
   // Swap each draw into the sampled prefix so it cannot be drawn again.
@@ -53,17 +68,20 @@ function tierFromRoll(roll: number): Tier {
   return "silver";
 }
 
-export function drawTierOrder(random = Math.random): readonly [Tier, Tier, Tier] {
+export function drawTierOrder(random = Math.random): TierOrder {
   return [tierFromRoll(random()), tierFromRoll(random()), tierFromRoll(random())];
 }
 
 export function selectCard(game: Game, card: HexCard): Game {
-  const availableCard = getAvailableCards(card.tier, game.selected).find(({ id }) => id === card.id);
-  return availableCard ? { ...game, selected: [...game.selected, availableCard] } : game;
+  const availableCard = getAvailableCards(game).find(({ id }) => id === card.id);
+  if (!availableCard) return game;
+  const selected = [...game.selected];
+  selected[selected.indexOf(null)] = availableCard;
+  return { ...game, selected };
 }
 
 export function removeCard(game: Game, id: number): Game {
-  return { ...game, selected: game.selected.filter((card) => card.id !== id) };
+  return { ...game, selected: game.selected.map((card) => card?.id === id ? null : card) };
 }
 
 export function updateRound(game: Game, index: RoundIndex, action: RoundAction): Game {

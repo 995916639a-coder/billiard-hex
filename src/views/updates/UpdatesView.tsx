@@ -1,3 +1,4 @@
+import { UpdateControls } from "./UpdateControls";
 import markdown from "../../../update.md?raw";
 import { parseUpdates } from "./parseUpdates";
 import "./updates.css";
@@ -17,6 +18,7 @@ export function UpdatesView({ version, onBack }: { version: string; onBack: () =
         </button>
         <h1>版本更新说明</h1>
       </header>
+      <UpdateControls version={version} />
       <div className="updates-history">
         {releases.map((release) => (
           <section key={release.version} aria-current={release.version === version ? "true" : undefined}>
