@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import mark from "../../../docs/media/billiard-hex-mark-card-table.png";
-import title from "../home/title.png";
+import title from "./title.png";
 import "./splash.css";
 
 export function SplashView({ onFinish }: { onFinish: () => void }) {

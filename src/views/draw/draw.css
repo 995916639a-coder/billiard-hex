@@ -1,0 +1,118 @@
+.draw {
+  --champagne: #f6dfab;
+  --display: "Noto Serif CJK SC", "Songti SC", serif;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 8px clamp(12px, 4vw, 36px) clamp(22px, 5vh, 56px);
+  background: #081523 url("./sky.webp") center / cover;
+  color: #ffeed0;
+  text-align: center;
+}
+
+.draw-header {
+  width: min(100%, 960px);
+}
+
+.draw-tools {
+  display: flex;
+  justify-content: space-between;
+  margin-inline: -8px;
+}
+
+.draw-tools button, .draw-secondary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 46px;
+  min-height: 46px;
+  border: 0;
+  padding: 0 6px;
+  color: #d7e3f1;
+  background: transparent;
+  font-size: .9rem;
+}
+
+.draw-tools svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.draw-header h1 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .6em;
+  margin: clamp(4px, 2.8vh, 36px) auto 10px;
+  font: 700 clamp(1.55rem, 6vw, 2rem)/1.4 var(--display);
+  letter-spacing: .1em;
+  text-shadow: 0 2px 6px #010c18, 0 0 22px #fdbf6e66;
+}
+
+.draw-header h1::before, .draw-header h1::after {
+  content: "";
+  width: min(13%, 90px);
+  height: 9px;
+  background: linear-gradient(90deg, transparent, var(--champagne));
+  clip-path: polygon(0 45%, calc(100% - 8px) 39%, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, calc(100% - 8px) 61%, 0 55%);
+}
+
+.draw-header h1::after { transform: scaleX(-1); }
+
+.draw p {
+  margin: 0;
+  font-size: .91rem;
+  line-height: 1.6;
+  color: #c6d7e9;
+}
+
+.draw [data-tier="silver"] {
+  --light: #e2f6ff;
+  --glow: #73caff;
+  --enamel: #24486a;
+  --foil: linear-gradient(132deg, #fff, #7296be 21%, #edfeff 40%, #829bc4 67%, #d0f4ff);
+}
+
+.draw [data-tier="gold"] {
+  --light: #ffe4a1;
+  --glow: #ffb53e;
+  --enamel: #623814;
+  --foil: linear-gradient(132deg, #fffbcb, #b56f23 21%, #ffedab 39%, #c18330 68%, #ffe098);
+}
+
+.draw [data-tier="prismatic"] {
+  --light: #f1d6ff;
+  --glow: #c18aff;
+  --enamel: #472376;
+  --foil: linear-gradient(132deg, #fcddff, #ae85ff 18%, #97fcff 33%, #f5b2fe 55%, #a184ff 76%, #abf8ff);
+}
+
+.draw button:focus-visible {
+  outline-color: #fff4c9;
+}
+
+.draw .action-primary, .match .action-primary {
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 1px solid #fff2c6;
+  border-radius: 5px;
+  background: linear-gradient(#ffedbf, #dca756);
+  box-shadow: inset 0 0 0 3px #a3673370, 0 2px 12px #ffbc4426;
+  font-size: 1.07rem;
+  color: #271b11;
+}
+
+.draw button:active, .match .action-primary:active {
+  filter: brightness(1.22);
+}
+
+@media (max-height: 620px) {
+  .draw { padding-block: 2px 14px; }
+  .draw-header h1 { margin: 0 auto 4px; }
+}

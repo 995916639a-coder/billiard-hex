@@ -13,7 +13,7 @@ npm run android:debug
 
 Gradle 构建时会生成界面产物并打入 `android/app/build/outputs/apk/debug/app-debug.apk`。连接调试设备或启动模拟器后，可以执行 `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` 安装。
 
-运行 `npm run dev` 后打开 `/phone-preview.html`。应用以 390 × 844 CSS 像素的视口显示，桌面窗口较小时整块预览会等比缩小。「重播启动页」重新加载预览并重置当局。检查启动页自动进入大厅和轻触跳过，选卡或计数后返回大厅验证「继续对局」。安装 APK 后，在飞行模式重复这些操作，并用系统返回从城邦选择和对局回到大厅。
+运行 `npm run dev` 后打开 `/phone-preview.html`。应用以 390 × 844 CSS 像素的视口显示，桌面窗口较小时整块预览会等比缩小。「重播启动页」重新加载预览并重置当局。检查启动页自动进入大厅和轻触跳过，点「开始对局」抽取并确认城邦，验证抽卡等级与当前阶段一致。返回大厅验证「继续对局」，清空本局后确认必须重新选择城邦。安装 APK 后，在飞行模式重复这些操作，并用系统返回从城邦选择和对局回到大厅。
 
 ## GitHub Actions
 

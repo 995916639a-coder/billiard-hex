@@ -1,20 +1,62 @@
-.tier-choices {
+.match {
+  --ink: #0c1b2d;
+  --surface: #172a40;
+  --surface-border: #38516b;
+  --action: #f2cf8b;
+  min-height: 100vh;
+  align-content: start;
+  background: #0a1829;
+  width: 100%;
+  padding-inline: max(16px, (100% - 568px) / 2);
+}
+
+.match .screen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.match h1 {
+  font: bold 1.45rem serif;
+}
+
+.selected-card-title {
+  margin-bottom: 6px;
+}
+
+.selected-card-title button { margin-left: auto; }
+.selected-card-title .card-medal { width: 54px; }
+
+.game-stages {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.tier-choice {
-  padding-inline: 4px;
+.game-stages li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 2px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.game-stages strong {
   color: var(--tier-color);
 }
 
-.card-choice {
-  display: grid;
-  gap: 4px;
-  padding-block: 12px;
-  text-align: start;
-  line-height: 1.5;
+.game-stages [aria-current] {
+  border-color: var(--action);
+}
+
+.game-stages [aria-current] small {
+  color: var(--action);
 }
 
 .card-tier {
@@ -26,7 +68,8 @@
 .selected-cards {
   display: grid;
   gap: 14px;
-  padding-left: 22px;
+  list-style: none;
+  padding: 0;
   margin: 0;
 }
 
@@ -49,4 +92,296 @@
   min-width: 2ch;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+.draft {
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+}
+
+.draft-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 2.35vh, 24px);
+  width: min(100%, 520px);
+  align-self: center;
+  padding: 24px 0;
+}
+
+.card-choice {
+  --medal: clamp(76px, 26vw, 124px);
+  --bevel: polygon(0 15px, 15px 0, calc(100% - 15px) 0, 100% 15px,
+    100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px));
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  color: var(--light);
+  background: none;
+  filter: drop-shadow(0 7px 8px #030813a3);
+  text-align: left;
+  transition: transform .18s, filter .18s;
+}
+
+.card-face {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--medal) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(6px, 2.2vw, 16px);
+  padding: 20px 19px 20px 10px;
+  min-height: clamp(130px, 19vh, 178px);
+  background: var(--foil);
+  clip-path: var(--bevel);
+  isolation: isolate;
+}
+
+.card-face::before, .card-face::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--bevel);
+}
+
+.card-face::before {
+  inset: 2px;
+  background:
+    radial-gradient(ellipse 52% 108% at 12% 50%, var(--enamel), transparent),
+    linear-gradient(120deg, #101b34, #09182ce8 70%, #0a1226);
+  box-shadow: inset 0 0 20px #040b16;
+}
+
+.card-face::after {
+  inset: 6px;
+  border: 1px solid var(--glow);
+  opacity: .45;
+  background:
+    linear-gradient(135deg, var(--glow) 13px, transparent 14px),
+    linear-gradient(-135deg, var(--glow) 13px, transparent 14px),
+    linear-gradient(45deg, var(--glow) 13px, transparent 14px),
+    linear-gradient(-45deg, var(--glow) 13px, transparent 14px);
+}
+
+.card-choice::before, .card-choice::after {
+  content: "";
+  z-index: 1;
+  position: absolute;
+  left: calc(50% - 25px);
+  width: 50px;
+  height: 12px;
+  background: var(--foil);
+  clip-path: polygon(0 0, 100% 0, 67% 35%, 50% 100%, 33% 35%);
+}
+
+.card-choice::before { top: 0; }
+.card-choice::after { bottom: 0; transform: scaleY(-1); }
+
+.card-medal {
+  position: relative;
+  width: 100%;
+  background: url("../draw/medals.webp") left center / 300% 100%;
+  color: var(--light, var(--tier-color));
+}
+
+[data-tier="gold"] .card-medal { background-position: center; }
+[data-tier="prismatic"] .card-medal { background-position: right center; }
+
+.card-medal::before {
+  content: "";
+  display: block;
+  padding-top: 100%;
+}
+
+.card-medal svg {
+  position: absolute;
+  top: 28.5%;
+  left: 28.5%;
+  width: 43%;
+  height: 43%;
+  filter: drop-shadow(0 2px 1px #040818) drop-shadow(0 0 5px var(--glow, var(--tier-color)));
+}
+
+.card-copy strong {
+  display: block;
+  font: bold clamp(1.17rem, 5.2vw, 1.44rem)/1.3 "Noto Serif CJK SC", serif;
+  letter-spacing: .04em;
+  text-shadow: 0 1px 4px #000, 0 0 16px var(--enamel);
+}
+
+.card-copy strong::after {
+  content: "";
+  display: block;
+  height: 6px;
+  margin: 7px 0;
+  background: linear-gradient(90deg, var(--light), transparent);
+  clip-path: polygon(0 50%, 3px 0, 6px 38%, 100% 38%, 100% 62%, 6px 62%, 3px 100%);
+}
+
+.card-description {
+  display: block;
+  color: #e0e9f5;
+  font-size: .94rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.draft .draft-hint {
+  color: var(--champagne);
+  letter-spacing: .08em;
+}
+
+@media (min-width: 700px) {
+  .draft-cards {
+    width: min(100%, 1000px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 32px);
+  }
+  .card-choice { --medal: clamp(98px, min(20vw, 24vh), 190px); }
+  .card-face {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    text-align: center;
+    min-height: clamp(330px, 56vh, 510px);
+    gap: clamp(8px, 2vh, 24px);
+    padding: clamp(16px, 4vh, 36px) clamp(16px, 2.2vw, 28px);
+  }
+  .card-face::before {
+    background:
+      radial-gradient(ellipse 75% 53% at 50% 17%, var(--enamel), transparent),
+      linear-gradient(#15243b, #071222 90%);
+  }
+  .card-face .card-medal { width: var(--medal); }
+  .card-copy strong::after {
+    margin: 14px auto;
+    background: linear-gradient(90deg, transparent, var(--light), transparent);
+    clip-path: polygon(0 38%, 47% 38%, 50% 0, 53% 38%, 100% 38%, 100% 62%, 53% 62%, 50% 100%, 47% 62%, 0 62%);
+  }
+  .card-description { font-size: 1rem; line-height: 1.7; }
+}
+
+@media (max-height: 700px) {
+  .draft-cards { padding-block: 14px; gap: 10px; }
+  .draft .draw-header h1 { margin-top: 0; }
+  .card-face { padding-block: 15px; }
+  .card-copy strong::after { margin-block: 4px; }
+}
+
+@media (hover: hover) {
+  .card-choice:enabled:hover {
+    filter: drop-shadow(0 0 11px var(--glow)) brightness(1.15);
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-choice:enabled {
+    animation: deal-card .48s cubic-bezier(.22,.7,.26,1) backwards;
+  }
+  .card-choice:nth-child(2) { animation-delay: 115ms; }
+  .card-choice:nth-child(3) { animation-delay: 230ms; }
+  .card-choice:active { transform: scale(.97); }
+  .card-choice[data-picked="false"] { animation: discard .36s ease-in forwards; }
+  .card-choice[data-picked="true"] {
+    z-index: 2;
+    animation: empower .64s ease-out forwards;
+  }
+  .card-choice[data-picked="true"] .card-medal svg {
+    animation: charge .48s ease-out;
+  }
+  .card-choice[data-picked="true"] .card-face::after {
+    background: linear-gradient(110deg, transparent 35%, var(--light) 50%, transparent 65%) 100% 0 / 360% 100%;
+    animation: foil-sweep .53s ease-out forwards;
+  }
+  .pick-burst {
+    position: absolute;
+    pointer-events: none;
+    top: 50%;
+    left: calc(10px + var(--medal) / 2);
+    width: var(--medal);
+    height: var(--medal);
+    transform: translate(-50%, -50%);
+  }
+  .pick-burst i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7%;
+    height: 14%;
+    background: var(--light);
+    clip-path: polygon(50% 0, 65% 38%, 100% 50%, 65% 62%, 50% 100%, 35% 62%, 0 50%, 35% 38%);
+    animation: scatter .56s cubic-bezier(.15,.68,.36,1) both;
+  }
+  .pick-burst i:nth-child(even) {
+    height: 9%;
+    animation-delay: .06s;
+  }
+  .pick-burst::before, .pick-burst::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    animation: radiate .54s ease-out both;
+  }
+  .pick-burst::before {
+    background: repeating-conic-gradient(transparent 0 10deg, white 11deg, var(--glow) 12deg, transparent 13deg 20deg);
+    -webkit-mask-image: radial-gradient(transparent 25%, #000 42%, transparent 70%);
+    mask-image: radial-gradient(transparent 25%, #000 42%, transparent 70%);
+  }
+  .pick-burst::after {
+    border: 2px solid var(--light);
+    box-shadow: 0 0 14px var(--glow), inset 0 0 18px var(--glow);
+    animation-duration: .44s;
+  }
+}
+
+@media (min-width: 700px) {
+  .pick-burst {
+    top: calc(clamp(16px, 4vh, 36px) + var(--medal) / 2);
+    left: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-choice { transition: none; }
+  .card-choice:enabled:hover { transform: none; }
+}
+
+@keyframes deal-card {
+  from { opacity: 0; transform: translateY(18px) perspective(680px) rotateY(-64deg) scale(.86); }
+  42% { opacity: 1; filter: brightness(1.54) drop-shadow(0 0 12px var(--glow)); }
+  72% { transform: translateY(-4px) scale(1.015); }
+}
+
+@keyframes discard {
+  to { opacity: 0; transform: translateY(22px) scale(.85); filter: saturate(0); }
+}
+
+@keyframes empower {
+  0% { transform: scale(.97); }
+  22% { transform: scale(1.06); filter: brightness(1.75) drop-shadow(0 0 19px var(--glow)); }
+  52% { transform: scale(1.02); filter: brightness(1.13) drop-shadow(0 0 13px var(--glow)); }
+  90%, 100% { transform: scale(1.04); filter: drop-shadow(0 0 10px var(--glow)); }
+}
+
+@keyframes radiate {
+  from { transform: scale(.32); opacity: 0; }
+  16% { opacity: 1; }
+  to { transform: scale(2.75); opacity: 0; }
+}
+
+@keyframes charge {
+  0% { transform: scale(.8); }
+  35% { transform: scale(1.26); filter: brightness(1.6) drop-shadow(0 0 8px var(--glow)); }
+}
+
+@keyframes foil-sweep {
+  to { background-position: 0 0; opacity: 0; }
+}
+
+@keyframes scatter {
+  from { opacity: 0; transform: rotate(var(--angle)) translateY(-140%) scale(.35); }
+  32% { opacity: 1; }
+  to { opacity: 0; transform: rotate(var(--angle)) translateY(-940%) scale(1.2); }
 }

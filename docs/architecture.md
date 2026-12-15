@@ -4,15 +4,16 @@ Android 应用和 Vite 预览共用 `index.html` 与 `src/main.tsx`。Gradle 调
 
 | 模块 | 入口 | 职责 |
 | --- | --- | --- |
-| 应用 | `src/app/App.tsx` | 控制启动页和大厅导航，持有本局选卡与计数状态，将更新回调交给页面。 |
+| 应用 | `src/app/App.tsx` | 控制启动页和大厅导航，持有本局城邦、选卡与计数状态，将更新回调交给页面。 |
 | 启动页 | `src/views/splash/SplashView.tsx` | 显示产品标志，点按或计时结束时进入大厅。 |
-| 大厅 | `src/views/home/HomeView.tsx` | 根据对局进度展示开局或继续入口，提供城邦选择、版本更新和玩法说明。 |
+| 大厅 | `src/views/home/HomeView.tsx` | 展示三个抽卡阶段、城邦等级与已选牌，提供开局或继续入口、版本更新和玩法说明。 |
 | 更新 | `src/views/updates/UpdatesView.tsx` | 离线展示 `update.md` 中的版本记录并标记当前版本。 |
 | 玩法 | `src/views/rules/RulesView.tsx` | 说明开局、抽卡和计数流程。 |
-| 城邦 | `src/views/city/CityView.tsx` | 调用规则模块抽取并显示三个等级。 |
-| 对局 | `src/views/game/GameView.tsx` | 选等级、抽卡、确认和清空选择，展示回合计数。 |
+| 城邦 | `src/views/city/CityView.tsx` | 预览三个阶段的等级顺序，确认后进入对局。 |
+| 抽卡展示 | `src/views/draw/DrawHeader.tsx` | 城邦与对局抽卡共用的标题栏、等级样式、牌面资源和本地合成音效。 |
+| 对局 | `src/views/game/GameView.tsx` | 按城邦等级抽卡、选卡，管理已选卡片和回合计数。 |
 | 规则 | `src/function/game/index.ts` | 提供卡池筛选、抽卡、选卡和计数操作。规则以纯 TypeScript 运行。 |
 
-例如选择白银阶时，`GameView` 将等级和当前对局交给 `drawCards()`，渲染返回的候选卡片。确认一张后，`App` 调用 `selectCard()` 更新对局，再将新状态传回界面。对局状态保存在当前运行的应用内存中。
+`#game` 和旧地址 `#city` 共用对局入口。`App` 根据 `game.order` 决定显示城邦选择或对局页。`confirmCity()` 锁定本局等级，`drawCards()` 与 `selectCard()` 都按最早空缺阶段校验等级。返回大厅保留内存中的对局，清空本局后重新选择城邦。
 
 Android 当前使用 `org.billiardhex.app`，最低 API 26，目标和编译 API 35。Android `versionName` 与大厅版本号都取自根目录 `package.json`。
