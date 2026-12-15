@@ -151,7 +151,7 @@
 
 .home-actions {
   border-top: 1px solid var(--hairline);
-  padding-top: clamp(18px, 4.8vh, 44px);
+  padding-top: clamp(12px, 3vh, 32px);
 }
 
 .home-play {
@@ -215,4 +215,28 @@
     padding-block: 16px;
   }
   .home-actions { border: 0; padding: 0; }
+}
+
+.home-solo {
+  color: var(--muted);
+  border: 0;
+  background: transparent;
+  min-height: 46px;
+  margin-top: 6px;
+  font-size: .92rem;
+  letter-spacing: .12em;
+}
+.home-goal .break-label {
+  font: 1.12rem/1.98 "Noto Serif CJK SC", serif;
+  letter-spacing: .08em;
+}
+.home-goal { height: 32px; display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-art { animation: home-arrive .65s cubic-bezier(.22,.68,.24,1) backwards; }
+  .home-stages li:nth-child(2) .home-art { animation-delay: .09s; }
+  .home-stages li:nth-child(3) .home-art { animation-delay: .18s; }
+  @keyframes home-arrive {
+    from { opacity: 0; transform: translateY(12px) rotateY(-32deg); }
+  }
 }

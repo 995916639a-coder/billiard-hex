@@ -7,12 +7,15 @@ import { HomeView } from "../views/home/HomeView";
 import { RulesView } from "../views/rules/RulesView";
 import { SplashView } from "../views/splash/SplashView";
 import { UpdatesView } from "../views/updates/UpdatesView";
+import { useRoom } from "./useRoom";
+import { RoomView } from "../views/room/RoomView";
 import "./app.css";
 
-type Page = "home" | "game" | "rules" | "updates";
+type Page = "room" | "home" | "game" | "rules" | "updates";
 
 function currentPage(): Page {
   switch (window.location.hash) {
+    case "#room": return "room";
     case "#city":
     case "#game": return "game";
     case "#rules": return "rules";
@@ -22,6 +25,7 @@ function currentPage(): Page {
 }
 
 export function App() {
+  const { session, room } = useRoom();
   const [page, setPage] = useState(currentPage);
   const [game, setGame] = useState(createGame);
   const [launching, setLaunching] = useState(() =>
@@ -41,13 +45,17 @@ export function App() {
     };
   }, []);
 
+  // Iframes in the dual-phone preview share one browser history.
+  const embedded = window.self !== window.top && !window.BilliardRoom;
   function openPage(next: Exclude<Page, "home">) {
-    window.history.pushState({ fromHome: true }, "", `#${next}`);
+    if (!embedded) window.history.pushState({ fromHome: true }, "", `#${next}`);
     setPage(next);
   }
 
   function returnHome() {
-    if (window.history.state?.fromHome) {
+    if (embedded) {
+      setPage("home");
+    } else if (window.history.state?.fromHome) {
       window.history.back();
     } else {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -60,6 +68,8 @@ export function App() {
   }
 
   switch (page) {
+    case "room":
+      return <RoomView session={session} room={room} onBack={returnHome} />;
     case "updates":
       return <UpdatesView version={version} onBack={returnHome} />;
     case "rules":
@@ -87,7 +97,9 @@ export function App() {
       return (
         <HomeView
           version={version}
-          game={game}
+          soloActive={!!game.order}
+          room={room}
+          onRoom={() => openPage("room")}
           onPlay={() => openPage("game")}
           onRules={() => openPage("rules")}
           onUpdates={() => openPage("updates")}

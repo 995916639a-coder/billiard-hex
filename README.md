@@ -1,11 +1,11 @@
 <p align="center">
   <a href="https://github.com/995916639a-coder/billiard-hex/releases/latest">
-    <img src="docs/media/poster.webp" width="100%" alt="海克斯台球 · HEX POOL — 每进五球，双方各选一张海克斯。点击前往最新版发布页" />
+    <img src="docs/media/poster.webp" width="100%" alt="海克斯台球 · HEX POOL — 开局、五球、十球，三次选择。点击前往最新版发布页" />
   </a>
 </p>
 
 <p align="center">
-  <strong>海克斯台球</strong> · 线下台球对局助手 · Android 8.0 及以上 · 支持离线对局
+  <strong>海克斯台球</strong> · 线下台球对局助手 · Android 8.0 及以上 · Wi-Fi 双人对战 · 离线单机
 </p>
 
 <p align="center">
@@ -25,20 +25,35 @@
 ## 界面预览
 
 <p align="center">
-  <a href="docs/media/preview-home.webp"><img src="docs/media/preview-home.webp" width="32%" alt="大厅，查看 5 球、10 球和 15 球三个抽卡阶段" /></a>
+  <a href="docs/media/preview-home.webp"><img src="docs/media/preview-home.webp" width="32%" alt="大厅，查看开局、累计 5 球和累计 10 球三个抽卡阶段" /></a>
   <a href="docs/media/preview-city.webp"><img src="docs/media/preview-city.webp" width="32%" alt="城邦选择，确认本局各阶段的海克斯等级" /></a>
   <a href="docs/media/preview-draft.webp"><img src="docs/media/preview-draft.webp" width="32%" alt="选择海克斯，查看三张候选牌并选一张" /></a>
 </p>
 
-<p align="center"><sub>大厅　·　城邦选择　·　海克斯三选一　｜　手机界面示意图，点击可放大</sub></p>
+<p align="center"><sub>大厅　·　共享城邦　·　海克斯三选一　｜　手机界面示意图，点击可放大</sub></p>
+
+### 双人房间
+
+对手手里有什么牌？双方都选好才会亮牌。点对手的徽记，就能放大看这张海克斯怎么用。
+
+<p align="center">
+  <a href="docs/media/preview-duel.webp"><img src="docs/media/preview-duel.webp" width="32%" alt="对战房间，双方已亮出两张牌，累计 10 球的阶段仍上锁" /></a>
+  <a href="docs/media/preview-orbit.webp"><img src="docs/media/preview-orbit.webp" width="32%" alt="轨道镭射，每隔三回合可以把摆球三角架放在球台上，持续双方各一杆" /></a>
+  <a href="docs/media/preview-swap.webp"><img src="docs/media/preview-swap.webp" width="32%" alt="搅屎棍，场上有人打进黑八时双方交换花色" /></a>
+</p>
+
+<p align="center"><sub>对战总览　·　轨道镭射　·　搅屎棍　｜　手机界面示意图，点击可放大</sub></p>
 
 ## 使用说明
 
-1. **开球前选城邦。** 在大厅点「开始对局」→「抽取城邦」。不满意可以重新抽取。点「确认城邦，进入对局」后，三个阶段的等级就固定了。
-2. **从开球起，双方的进球合在一起算。** 全场累计进到 **5 球、10 球、15 球** 时，双方各点一次抽卡。比如你进了 3 球，对手进了 2 球，就到了第一次抽卡的时机。
-3. **各自三选一。** 从自己抽到的三张牌中选一张，在球桌上按牌面说明使用。遇到持续多个回合的效果，可以用对局页的三个计数器分别记录。
+1. **进入同一个房间。** 两台手机连接同一 Wi-Fi，点大厅的「双人对战」。房主设置 6 位数字密码创建房间，对手输入房间号和密码加入。若找不到房间，可以手动填写房主页面显示的地址。
+2. **共用一套城邦。** 房主抽取城邦，确认前可以重抽。确认后，两人共用三个阶段的等级，各自拿到自己的候选牌。
+3. **核对球数，一起解锁。** 第一杆前选第一张，双方累计进 **5 球** 时选第二张，累计进 **10 球** 时选最后一张。比如你进 3 球、对手进 2 球，就该选第二张了。
+4. **各自三选一。** 点亮起的锁链查看条件。两人在各自手机上同时长按 1 秒解锁，提前松开就会取消。选好后等待对手，双方亮牌后按牌面说明打球。点「回合计数」记录效果持续时间。
 
-选错牌时，点「移除」只会重开这张牌对应的阶段。回到大厅后，点「继续对局」可以接着打。下一局开始前，点「清空本局」重置城邦、卡牌和计数。
+返回大厅可点「回到房间」。断线后请房主保留房间，对手可凭原房号和密码重新加入。三轮选完后，双方都点「再来一局」即可重抽城邦。
+
+只有一台手机时，点「单机对局」按相同时机抽牌。点「移除」可重选对应阶段，点「清空本局」重置城邦、卡牌和计数。
 
 ## 安装与更新
 

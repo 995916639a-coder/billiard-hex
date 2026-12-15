@@ -57,35 +57,8 @@ export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundCha
 
   if (offer) {
     const { stage, chosen, cards } = offer;
-    return (
-      <main className="draw draft">
-        <DrawHeader title="选择海克斯" backLabel="取消抽卡" onBack={() => setOffer(null)} locked={!!chosen}
-          subtitle={chosen ? `已选定 · ${chosen.name}` : `第${"一二三"[stage.index]}阶段 · ${stage.goal} 球 · ${tierLabels[stage.tier]}`} />
-        <section className="draft-cards" aria-label="选择一张海克斯">
-          {cards.length === 0 && <p>当前阶段没有可抽取的卡片。</p>}
-          {cards.map((card) => (
-            <button className="card-choice" key={card.id} type="button" data-tier={card.tier}
-              disabled={!!chosen} data-picked={chosen && chosen.id === card.id} onClick={() => choose(card)}>
-              <span className="card-face">
-                <CardMedal id={card.id} />
-                <span className="card-copy">
-                  <strong>{card.name}</strong>
-                  <span className="card-description">{card.description}</span>
-                </span>
-              </span>
-              {chosen?.id === card.id && (
-                <span className="pick-burst" aria-hidden="true">
-                  {Array.from({ length: 12 }, (_, i) => (
-                    <i key={i} style={{ "--angle": `${i * 30}deg` } as CSSProperties} />
-                  ))}
-                </span>
-              )}
-            </button>
-          ))}
-        </section>
-        <p className="draft-hint">{chosen ? "强化已选定" : "轻触一张卡牌，获得强化"}</p>
-      </main>
-    );
+    return <Draft stage={stage} cards={cards} chosen={chosen} choose={choose}
+      backLabel="取消抽卡" onBack={() => setOffer(null)} />;
   }
 
   return (
@@ -100,7 +73,7 @@ export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundCha
         <ol className="game-stages">
           {game.order?.map((tier, index) => (
             <li key={index} data-tier={tier} aria-current={index === stage?.index ? "step" : undefined}>
-              <span>{STAGE_GOALS[index]} 球</span>
+              <span>{STAGE_GOALS[index] ? STAGE_GOALS[index] + " 球" : "开局"}</span>
               <strong>{tierLabels[tier]}</strong>
               <small>{game.selected[index] ? "已选" : index === stage?.index ? "当前阶段" : "待抽取"}</small>
             </li>
@@ -108,7 +81,7 @@ export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundCha
         </ol>
         {stage && (
           <button type="button" className="action action-primary" onClick={deal}>
-            满 {stage.goal} 球 · 抽取{tierLabels[stage.tier]}海克斯
+            {stage.goal ? `满 ${stage.goal} 球` : "开局"} · 抽取{tierLabels[stage.tier]}海克斯
           </button>
         )}
       </section>
@@ -138,6 +111,42 @@ export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundCha
       </section>
 
       <RoundCounters values={game.rounds} onChange={onRoundChange} />
+    </main>
+  );
+}
+
+export function Draft({ stage, cards, chosen, choose, backLabel, onBack }: Offer & {
+  choose: (card: HexCard) => void;
+  backLabel: string;
+  onBack: () => void;
+}) {
+  return (
+    <main className="draw draft">
+      <DrawHeader title="选择海克斯" backLabel={backLabel} onBack={onBack} locked={!!chosen}
+        subtitle={chosen ? `已选定 · ${chosen.name}` : `第${"一二三"[stage.index]}阶段 · ${stage.goal ? stage.goal + " 球" : "开局"} · ${tierLabels[stage.tier]}`} />
+      <section className="draft-cards" aria-label="选择一张海克斯">
+        {cards.length === 0 && <p>当前阶段没有可抽取的卡片。</p>}
+        {cards.map((card) => (
+          <button className="card-choice" key={card.id} type="button" data-tier={card.tier}
+            disabled={!!chosen} data-picked={chosen && chosen.id === card.id} onClick={() => choose(card)}>
+            <span className="card-face">
+              <CardMedal id={card.id} />
+              <span className="card-copy">
+                <strong>{card.name}</strong>
+                <span className="card-description">{card.description}</span>
+              </span>
+            </span>
+            {chosen?.id === card.id && (
+              <span className="pick-burst" aria-hidden="true">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <i key={i} style={{ "--angle": `${i * 30}deg` } as CSSProperties} />
+                ))}
+              </span>
+            )}
+          </button>
+        ))}
+      </section>
+      <p className="draft-hint">{chosen ? "强化已选定" : "轻触一张卡牌，获得强化"}</p>
     </main>
   );
 }

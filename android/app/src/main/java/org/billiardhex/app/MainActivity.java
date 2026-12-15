@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 public final class MainActivity extends ComponentActivity {
     private WebView webView;
     private UpdateController updates;
+    private RoomBridge rooms;
 
     @Override
     @SuppressLint("SetJavaScriptEnabled")
@@ -42,6 +43,8 @@ public final class MainActivity extends ComponentActivity {
         settings.setAllowContentAccess(false);
         updates = new UpdateController(this, webView);
         webView.addJavascriptInterface(updates, "BilliardUpdates");
+        rooms = new RoomBridge(webView);
+        webView.addJavascriptInterface(rooms, "BilliardRoom");
 
         OnBackPressedCallback webBack = new OnBackPressedCallback(false) {
             @Override
@@ -81,6 +84,8 @@ public final class MainActivity extends ComponentActivity {
     @Override
     protected void onDestroy() {
         updates.close();
+        rooms.close();
+        webView.removeJavascriptInterface("BilliardRoom");
         webView.removeJavascriptInterface("BilliardUpdates");
         ((FrameLayout) webView.getParent()).removeView(webView);
         webView.destroy();
