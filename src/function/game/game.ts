@@ -1,11 +1,11 @@
 import { cards } from "./cards.ts";
 import type { HexCard, Tier } from "./cards.ts";
 
-export const STAGE_GOALS = [5, 10, 15] as const;
+export const STAGE_GOALS = [0, 5, 10] as const;
 export const MAX_PICKS = STAGE_GOALS.length;
 export type TierOrder = readonly [Tier, Tier, Tier];
 const DRAW_SIZE = 3;
-const firstStageOnly = [20, 35, 51];
+const firstStageOnly = [20, 35, 36, 51, 52];
 const excludedFromFirstStage = [37, 45, 46];
 const excludedFromThirdStage = [50];
 

@@ -3,94 +3,116 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>海克斯台球 · 手机预览</title>
+    <title>海克斯台球 · 双机预览</title>
     <style>
-      :root {
-        color-scheme: dark;
-        font-family: system-ui, sans-serif;
-        background: #101425;
-        color: #c0c7df;
-      }
-
-      body {
-        box-sizing: border-box;
-        display: grid;
-        min-height: 100vh;
-        min-height: 100dvh;
-        margin: 0;
-        padding: 16px;
-        place-items: center;
-      }
-
-      figure {
-        display: grid;
-        justify-items: center;
-        gap: 12px;
-        margin: 0;
-      }
-
-      .phone {
-        overflow: hidden;
-        border-radius: 24px;
-        background: #242b43;
-        box-shadow: 0 0 0 1px #556080, 0 16px 48px #0006;
-      }
-
-      iframe {
-        display: block;
-        border: 0;
-        transform-origin: top left;
-      }
-
-      figcaption {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        font-size: 0.875rem;
-        line-height: 20px;
-      }
-
-      button {
-        background: transparent;
-        color: #ff987b;
-        border: 0;
-        font: inherit;
-        cursor: pointer;
-        padding: 6px;
-      }
+      :root { color-scheme: dark; background: #0b1019; color: #d4deec; font: 14px system-ui,sans-serif; }
+      body { margin: 0; min-height: 100vh; display: grid; align-content: center; justify-items: center; gap: 14px; }
+      main, nav { display: flex; justify-content: center; gap: 18px; }
+      nav { flex-wrap: wrap; gap: 6px; }
+      figure { margin: 0; text-align: center; }
+      figcaption { padding-bottom: 9px; color: #9eacbf; }
+      .phone { overflow: hidden; border-radius: 20px; box-shadow: 0 0 0 1px #40506a, 0 15px 38px #0005; }
+      iframe { display: block; border: 0; transform-origin: top left; }
+      button { font: inherit; color: #edd3a4; background: #1b2838; border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
+      button:disabled { opacity: .5; }
+      output { min-height: 22px; text-align: center; color: #b0c2dd; font-size: 13px; }
+      [hidden] { display: none; }
     </style>
   </head>
   <body>
-    <figure>
-      <div class="phone">
-        <iframe src="./index.html" title="海克斯台球手机预览" width="390" height="844"></iframe>
-      </div>
-      <figcaption>
-        390 × 844
-        <button type="button" title="重新启动并重置预览中的对局">重播启动页</button>
-      </figcaption>
-    </figure>
-
+    <main></main>
+    <nav>
+      <button id="mode">单机预览</button>
+      <button id="hold">模拟双方长按</button>
+      <button id="restart">重播启动页</button>
+    </nav>
+    <output>本页模拟两台手机，分别创建和加入同一房间</output>
     <script>
-      const phone = document.querySelector(".phone");
-      const frame = phone.querySelector("iframe");
-      const width = Number(frame.width);
-      const height = Number(frame.height);
+      const appURL = "./index.html";
+      const main = document.querySelector("main");
+      const output = document.querySelector("output");
+      const hold = document.querySelector("#hold");
+      const mode = document.querySelector("#mode");
+      let dual = true;
+      let host, guest;
+      const emit = (frame, type, data = "") =>
+        frame.dispatchEvent(new frame.CustomEvent("billiard-room", {detail: [type, data]}));
 
-      function fitPhone() {
-        const availableWidth = document.documentElement.clientWidth - 32;
-        const availableHeight = window.innerHeight - 76;
-        const scale = Math.max(0.1, Math.min(1, availableWidth / width, availableHeight / height));
-        phone.style.width = `${width * scale}px`;
-        phone.style.height = `${height * scale}px`;
-        frame.style.transform = `scale(${scale})`;
+      // Test transport for these two frames only. Android uses the native Wi-Fi bridge.
+      window.previewRoom = frame => {
+        const link = {
+          frame,
+          open(code, password) {
+            if (!code && !host) {
+              host = link;
+              host.password = password;
+              host.code = String(100000 + Math.floor(Math.random() * 900000));
+              emit(frame, "waiting", host.code + "|");
+            } else if (host && !guest && host.code === code && host.password === password) {
+              guest = link;
+              emit(frame, "connected");
+              emit(host.frame, "connected");
+            } else emit(frame, "error", code ? "请检查房号、密码和房间人数" : "另一侧已创建房间，请选择加入");
+          },
+          send(text) {
+            const other = host === link ? guest : host;
+            if (host && guest && other) emit(other.frame, "message", text);
+          },
+          close() {
+            if (host === link) {
+              const other = guest;
+              host = guest = null;
+              if (other) emit(other.frame, "lost");
+            } else if (guest === link) {
+              guest = null;
+              if (host) emit(host.frame, "lost");
+            }
+          }
+        };
+        return link;
+      };
+
+      function fit() {
+        const width = document.documentElement.clientWidth - 24;
+        const scale = Math.max(.1, Math.min(1, (dual ? (width - 18) / 2 : width) / 390, (innerHeight - 150) / 844));
+        for (const frame of document.querySelectorAll("iframe")) {
+          frame.style.transform = "scale(" + scale + ")";
+          frame.parentNode.style.width = 390 * scale + "px";
+          frame.parentNode.style.height = 844 * scale + "px";
+        }
       }
-
-      fitPhone();
-      window.addEventListener("resize", fitPhone);
-      document.querySelector("button").addEventListener("click", () => {
-        frame.src = frame.getAttribute("src");
-      });
+      function restart() {
+        host = guest = null;
+        main.replaceChildren();
+        for (const label of dual ? ["手机 A", "手机 B"] : ["390 × 844"]) {
+          const figure = document.createElement("figure");
+          figure.innerHTML = '<figcaption>' + label + '</figcaption><div class="phone"><iframe width="390" height="844"></iframe></div>';
+          const frame = figure.querySelector("iframe");
+          frame.title = label;
+          frame.src = appURL;
+          main.append(figure);
+        }
+        mode.textContent = dual ? "单机预览" : "双机预览";
+        hold.hidden = !dual;
+        output.textContent = dual ? "本页模拟两台手机，分别创建和加入同一房间" : "切换预览会重置对局";
+        fit();
+      }
+      hold.onclick = () => {
+        const buttons = Array.from(document.querySelectorAll("iframe"), f => f.contentDocument.querySelector(".hold"));
+        if (!buttons.every(Boolean)) {
+          output.textContent = "请先让双方进入同一阶段的对战页";
+          return;
+        }
+        hold.disabled = true;
+        const trigger = type => buttons.forEach(b => b.dispatchEvent(new KeyboardEvent(type, { key: " ", bubbles: true })));
+        trigger("keydown");
+        output.textContent = "模拟双方同时按住 1 秒";
+        setTimeout(() => { trigger("keyup"); hold.disabled = false; output.textContent = "按实际进球数确认下一阶段"; }, 1200);
+      };
+      mode.onclick = () => { dual = !dual; restart(); };
+      document.querySelector("#restart").onclick = restart;
+      window.addEventListener("resize", fit);
+      restart();
     </script>
   </body>
 </html>

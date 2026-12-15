@@ -6,12 +6,12 @@
 
 | 位置 | 职责 |
 | --- | --- |
-| `android/` | Android Studio 和 Gradle 工程，负责安装包、应用入口、系统返回和安全区。 |
+| `android/` | Android Studio 和 Gradle 工程，负责安装包、应用入口、系统返回、安全区和 Wi-Fi 房间连接。 |
 | `index.html`、`src/main.tsx` | Android 应用内界面和浏览器预览共用的 React 入口。 |
-| `phone-preview.html` | 浏览器验收用的手机尺寸预览，提供重播启动页的入口。 |
+| `phone-preview.html` | 单机和双人验收预览，提供双机模拟连接、双方长按和重播入口。 |
 | `src/app/` | 应用导航、跨页面的对局状态和全局样式。 |
-| `src/views/` | 按启动页、大厅、版本更新说明、玩法说明、城邦选择和对局划分页面，处理展示和交互。 |
-| `src/function/` | 按能力组织纯 TypeScript 规则，包含卡池、抽卡和回合计数。 |
+| `src/views/` | 按启动页、大厅、版本更新说明、玩法说明、城邦选择、双人房间和单机对局划分页面，处理展示和交互。 |
+| `src/function/` | 按能力组织纯 TypeScript 规则，包含卡池、抽卡、阶段解锁、房间同步和回合计数。 |
 | `tests/` | 对局规则的回归测试。 |
 | `.github/workflows/` | GitHub 的检查、APK 构建及发布。 |
 | `docs/` | 架构、开发、验收和发布说明，产品标志保存在 `media/`。 |

@@ -42,7 +42,7 @@ test("all 27 city orders bind draws and replacement picks to their stages", () =
     const order = [a, b, c] as const;
     let game = confirmCity(createGame(), order);
     for (const [index, tier] of order.entries()) {
-      assert.deepEqual(nextStage(game), { index, tier, goal: (index + 1) * 5 });
+      assert.deepEqual(nextStage(game), { index, tier, goal: index * 5 });
       const drawn = drawCards(game, () => 0);
       assert.equal(drawn.length, 3);
       assert.ok(drawn.every((card) => card.tier === tier));
@@ -69,16 +69,16 @@ test("the candidate pool enforces phase restrictions and excludes selected cards
   });
 
   const first = ids([]);
-  for (const id of [20, 35, 51, 50]) assert.ok(first.includes(id));
+  for (const id of [20, 35, 36, 51, 52, 50]) assert.ok(first.includes(id));
   for (const id of [37, 45, 46]) assert.ok(!first.includes(id));
 
   const second = ids([card(1)]);
   for (const id of [37, 45, 46, 50]) assert.ok(second.includes(id));
-  for (const id of [1, 20, 35, 51]) assert.ok(!second.includes(id));
+  for (const id of [1, 20, 35, 36, 51, 52]) assert.ok(!second.includes(id));
 
   const third = ids([card(1), card(2)]);
   assert.ok(third.includes(37));
-  assert.ok(!third.includes(50));
+  for (const id of [1, 2, 20, 35, 36, 51, 52, 50]) assert.ok(!third.includes(id));
   assert.deepEqual(ids([card(1), card(2), card(3)]), []);
 });
 

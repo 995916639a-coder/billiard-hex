@@ -1,26 +1,30 @@
 import mark from "../../../docs/media/billiard-hex-mark-card-table.png";
-import { MAX_PICKS, STAGE_GOALS, nextStage, type Game } from "../../function/game";
+import { STAGE_GOALS } from "../../function/game";
+import type { Room } from "../../function/room/session";
+import { byId } from "../../function/room";
 import { tierLabels } from "../tierLabels";
 import wordmark from "./wordmark.png";
 import "./home.css";
 
 type HomeViewProps = {
   version: string;
-  game: Game;
+  soloActive: boolean;
+  room: Room;
+  onRoom: () => void;
   onPlay: () => void;
   onRules: () => void;
   onUpdates: () => void;
 };
 
-export function HomeView({ version, game, onPlay, onRules, onUpdates }: HomeViewProps) {
-  const picked = game.selected.filter(Boolean).length;
-  const next = nextStage(game);
-  let hint = "开球前先选城邦，确定三个阶段的等级";
-  if (game.order) {
-    hint = next
-      ? `累计 ${next.goal} 球时抽取${tierLabels[next.tier]}海克斯`
-      : "已完成三次选卡，可继续记录回合";
-  }
+export function HomeView({ version, soloActive, room, onRoom, onPlay, onRules, onUpdates }: HomeViewProps) {
+  const active = room.state !== "idle";
+  const { order, mine, stage } = room.board;
+  const hint = !active ? "连接同一 Wi-Fi，与朋友共用一套城邦"
+    : room.state === "lost" ? "连接已断开，回到房间查看详情"
+    : room.state === "waiting" ? "等待对手加入"
+    : !order ? "等待房主确认城邦"
+    : stage === 3 ? "双方已完成三轮选牌"
+    : `第${"一二三"[stage]}阶段 · ${tierLabels[order[stage]]}`;
 
   return (
     <main className="home">
@@ -49,16 +53,16 @@ export function HomeView({ version, game, onPlay, onRules, onUpdates }: HomeView
       <div className="home-overview">
         <div className="home-heading">
           <h1><img src={wordmark} width="871" height="149" alt="海克斯台球" /></h1>
-          <p>{game.order ? `已选 ${picked}/${MAX_PICKS} 张海克斯` : "双方累计每进 5 球，各抽取一次海克斯"}</p>
+          <p>{active && room.code ? `双人房间 · ${room.code}` : "开局、累计 5 球和 10 球时，双方各选一张"}</p>
         </div>
         <ol className="home-stages" aria-label="抽卡阶段">
           {STAGE_GOALS.map((goal, index) => {
-            const tier = game.order?.[index];
-            const card = game.selected[index];
+            const tier = order?.[index];
+            const card = mine[index] && byId(mine[index]);
             return (
-              <li key={goal} aria-current={index === next?.index ? "step" : undefined}>
+              <li key={goal} aria-current={!!order && index === stage ? "step" : undefined}>
                 <div className="home-art" aria-hidden="true" />
-                <div className="home-goal"><span>{goal}</span> 球</div>
+                <div className="home-goal">{goal ? <><span>{goal}</span> 球</> : <span className="break-label">开局</span>}</div>
                 <div className="home-stage-label">{tier ? tierLabels[tier] : `第${"一二三"[index]}阶段`}</div>
                 {card && <div className="home-card-name">{card.name}</div>}
               </li>
@@ -68,13 +72,14 @@ export function HomeView({ version, game, onPlay, onRules, onUpdates }: HomeView
       </div>
       <div className="home-actions">
         <p>{hint}</p>
-        <button className="home-play" type="button" onClick={onPlay}>
-          {game.order ? "继续对局" : "开始对局"}
+        <button className="home-play" type="button" onClick={onRoom}>
+          {active ? "回到房间" : "双人对战"}
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 12h17m-6-6 6 6-6 6" />
           </svg>
         </button>
+        <button type="button" className="home-solo" onClick={onPlay}>{soloActive ? "继续单机对局" : "单机对局"}</button>
       </div>
       <footer className="home-version">v{version}</footer>
     </main>

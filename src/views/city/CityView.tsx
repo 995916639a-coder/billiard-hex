@@ -6,11 +6,13 @@ import { tierLabels } from "../tierLabels";
 import "./city.css";
 
 type CityViewProps = {
+  shared?: boolean;
+  onExit?: () => void;
   onBack: () => void;
   onConfirm: (order: TierOrder) => void;
 };
 
-export function CityView({ onBack, onConfirm }: CityViewProps) {
+export function CityView({ shared, onExit, onBack, onConfirm }: CityViewProps) {
   const [order, setOrder] = useState<TierOrder | null>(null);
   const [deal, setDeal] = useState(0);
 
@@ -23,8 +25,8 @@ export function CityView({ onBack, onConfirm }: CityViewProps) {
 
   return (
     <main className="draw city">
-      <DrawHeader title="城邦选择" backLabel="返回大厅" onBack={onBack}
-        subtitle="开球前抽取城邦，确定三个阶段的海克斯等级" />
+      <DrawHeader title={shared ? "共享城邦" : "城邦选择"} backLabel="返回大厅" onBack={onBack}
+        subtitle={shared ? "由房主抽取，双方共用这三个阶段的等级" : "开球前抽取城邦，确定三个阶段的海克斯等级"} />
       <ol className="city-results" aria-live="polite" aria-atomic="true">
         {STAGE_GOALS.map((goal, index) => {
           const tier = order?.[index];
@@ -34,7 +36,7 @@ export function CityView({ onBack, onConfirm }: CityViewProps) {
                 <span aria-hidden="true">{"ⅠⅡⅢ"[index]}</span>
                 <strong>{tier ? tierLabels[tier] : "待抽取"}</strong>
               </div>
-              <div className="city-goal"><b>{goal}</b> 球</div>
+              <div className="city-goal">{goal ? <><b>{goal}</b> 球</> : <b>开局</b>}</div>
             </li>
           );
         })}
@@ -50,6 +52,7 @@ export function CityView({ onBack, onConfirm }: CityViewProps) {
         {order
           ? <button type="button" className="draw-secondary" onClick={roll}>重新抽取</button>
           : <p>确认前可以重新抽取</p>}
+        {shared && <button className="draw-secondary" type="button" onClick={onExit}>解散房间</button>}
       </div>
     </main>
   );

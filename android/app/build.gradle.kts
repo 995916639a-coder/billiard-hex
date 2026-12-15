@@ -19,7 +19,7 @@ android {
         applicationId = "org.billiardhex.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
+        versionCode = 5
         versionName = packageMetadata["version"] as String
     }
 
