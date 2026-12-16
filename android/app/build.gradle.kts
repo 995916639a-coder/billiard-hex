@@ -19,7 +19,7 @@ android {
         applicationId = "org.billiardhex.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
+        versionCode = 6
         versionName = packageMetadata["version"] as String
     }
 
@@ -52,6 +52,7 @@ val buildWeb by tasks.registering(Exec::class) {
         commandLine("npm", "run", "build")
     }
     inputs.dir(repository.dir("src"))
+    inputs.dir(repository.dir("public"))
     inputs.dir(repository.dir("docs/media"))
     inputs.files(
         packageJson,

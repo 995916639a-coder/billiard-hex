@@ -19,6 +19,7 @@ export type Match = {
 
 // Each device sees its own hand. Publish the other pick only when both have chosen.
 export type Board = {
+  holdId?: number;
   order: TierOrder | null;
   stage: number;
   held: Pair<boolean>;
@@ -52,7 +53,8 @@ export function isBoard(value: unknown): value is Board {
   const b = value as Board;
   const flags = (xs: boolean[]) => Array.isArray(xs) && xs.length === 2 && xs.every(x => typeof x === "boolean");
   const list = (xs: number[]) => Array.isArray(xs) && xs.length <= 3 && xs.every(id => !!byId(id));
-  return (b.order === null || isOrder(b.order)) && flags(b.held) && flags(b.again)
+  return (b.holdId === undefined || Number.isSafeInteger(b.holdId))
+    && (b.order === null || isOrder(b.order)) && flags(b.held) && flags(b.again)
     && list(b.mine) && list(b.theirs) && list(b.offer) && [0, 3].includes(b.offer.length)
     && b.stage === b.theirs.length && b.mine.length >= b.stage && b.mine.length <= b.stage + 1
     && typeof b.opponentPicked === "boolean" && (b.stage < 3 || !b.offer.length);

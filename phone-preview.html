@@ -26,7 +26,7 @@
       <button id="hold">模拟双方长按</button>
       <button id="restart">重播启动页</button>
     </nav>
-    <output>本页模拟两台手机，分别创建和加入同一房间</output>
+    <output>局域网在本页模拟，公网中继会连接真实节点</output>
     <script>
       const appURL = "./index.html";
       const main = document.querySelector("main");
@@ -94,7 +94,7 @@
         }
         mode.textContent = dual ? "单机预览" : "双机预览";
         hold.hidden = !dual;
-        output.textContent = dual ? "本页模拟两台手机，分别创建和加入同一房间" : "切换预览会重置对局";
+        output.textContent = dual ? "局域网在本页模拟，公网中继会连接真实节点" : "切换预览会重置对局";
         fit();
       }
       hold.onclick = () => {
@@ -106,8 +106,8 @@
         hold.disabled = true;
         const trigger = type => buttons.forEach(b => b.dispatchEvent(new KeyboardEvent(type, { key: " ", bubbles: true })));
         trigger("keydown");
-        output.textContent = "模拟双方同时按住 1 秒";
-        setTimeout(() => { trigger("keyup"); hold.disabled = false; output.textContent = "按实际进球数确认下一阶段"; }, 1200);
+        output.textContent = "模拟双方持续按住，等待解锁";
+        setTimeout(() => { trigger("keyup"); hold.disabled = false; output.textContent = "按实际进球数确认下一阶段"; }, buttons[0].ownerDocument.querySelector("button.room-live") ? 5000 : 1200);
       };
       mode.onclick = () => { dual = !dual; restart(); };
       document.querySelector("#restart").onclick = restart;

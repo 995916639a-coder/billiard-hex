@@ -264,3 +264,31 @@
   52% { transform: perspective(500px) rotateY(-8deg); filter: brightness(1.65); }
 }
 @keyframes zoom-medal { from { transform: scale(.78); opacity: 0; } }
+
+.relay-invite { display: grid; gap: 12px; }
+.room textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  resize: none;
+  background: #0a1626ce;
+  border: 1px solid #c7def33d;
+  border-radius: 12px;
+  padding: 12px;
+  font: 1rem/1.45 monospace;
+  color: #fff5e4;
+  word-break: break-all;
+}
+.room textarea:focus { outline: 1px solid var(--gold); }
+.relay-status { text-align: left; font-size: .78rem; color: var(--text-secondary); }
+.relay-status summary { padding: 10px 0; color: var(--gold); text-align: center; cursor: pointer; }
+.relay-status div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--edge);
+  font-variant-numeric: tabular-nums;
+}
+.relay-status p { font-size: .78rem; }
