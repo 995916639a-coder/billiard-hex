@@ -33,6 +33,8 @@ Android 当前使用 `org.billiardhex.app`，最低 API 26，目标和编译 API
 
 `MainActivity` 为本地 WebView 注册 `BilliardUpdates`。只有前台应用的 `#updates` 页面可请求固定的更新操作。WebView 继续从应用内读取资源，更新检查和下载由原生端完成。发布说明以 JSON 数据传给页面，原生端不会执行发布内容。
 
+- `UpdateReminder` 管理版本提醒。Android 启动时检查 GitHub 正式版，前台每小时复查，检查失败后约 5 分钟再试。进入后台暂停定时检查，回到前台补查到期任务。用户在更新页操作或有待安装的包时暂缓自动检查。
+- 原生端仅缓存上次发现的新版本号，启动时与已安装版本比较，通过 `hasUpdate` 向大厅提供红点状态。成功检查后刷新记录，断网或取消时保留。自动检查不会触发下载和安装。
 - `UpdateController` 管理后台任务、取消和状态通知。页面可读取快照，不能指定下载地址、文件路径或包名。
 - `GitHubRelease` 请求 `995916639a-coder/billiard-hex` 的 `releases/latest`，筛选正式版和已上传的 APK。仅下载地址允许重定向到指定的 GitHub HTTPS 主机。
 - `ReleaseAsset` 比较版本号的三个数字，要求固定文件名、地址、大小和 GitHub 提供的 SHA-256。安装包最多 128 MiB。没有可验证的附件时保留 GitHub 发布页入口。

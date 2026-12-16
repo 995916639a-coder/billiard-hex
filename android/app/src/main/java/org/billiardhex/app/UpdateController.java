@@ -3,11 +3,13 @@ package org.billiardhex.app;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.net.Uri;
 import android.os.Build;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -31,6 +33,9 @@ public final class UpdateController {
     private final WebView web;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final File directory;
+    private final SharedPreferences preferences;
+    private final UpdateReminder reminder;
+    private final Runnable automaticCheck = this::checkIfDue;
     private GitHubRelease release;
     private File verified;
     private Future<?> task;
@@ -38,11 +43,14 @@ public final class UpdateController {
     private int generation;
     private boolean awaitingPermission;
     private boolean resumed;
-    private volatile String snapshot = "{\"phase\":\"idle\"}";
+    private volatile String snapshot;
 
     UpdateController(Activity activity, WebView web) {
         this.activity = activity;
         this.web = web;
+        preferences = activity.getSharedPreferences("updates", Activity.MODE_PRIVATE);
+        reminder = new UpdateReminder(installedVersion(), preferences.getString("newer", null));
+        snapshot = stateJson("idle", 0);
         directory = new File(activity.getCacheDir(), "updates");
         worker.execute(() -> {
             File[] files = directory.listFiles();
@@ -70,10 +78,10 @@ public final class UpdateController {
                 generation++;
                 task.cancel(true);
                 task = null;
-                publish(release == null ? "idle" : "available", 0);
+                publish(releasePhase(), 0);
             } else if (task == null) {
                 switch (action) {
-                    case "check": check(); break;
+                    case "check": check(false); break;
                     case "download": download(); break;
                     case "install": install(); break;
                     case "github": openReleases(); break;
@@ -86,37 +94,73 @@ public final class UpdateController {
         return resumed && (PackagedWebClient.HOME_URL + "#updates").equals(web.getUrl());
     }
 
-    private void publish(String phase, int percent) {
+    private String installedVersion() {
+        try {
+            return activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private String releasePhase() {
+        return release == null ? "idle" : release.apk == null ? "manual" : "available";
+    }
+
+    private String stateJson(String phase, int percent) {
         Map<String, Object> state = new HashMap<>();
         state.put("phase", phase);
+        state.put("hasUpdate", reminder.visible());
         state.put("percent", percent);
         if (release != null) {
             state.put("version", release.version);
             state.put("notes", release.notes);
             if (release.apk != null) state.put("bytes", release.apk.size);
         }
-        snapshot = new JSONObject(state).toString();
+        return new JSONObject(state).toString();
+    }
+
+    private void publish(String phase, int percent) {
+        snapshot = stateJson(phase, percent);
         web.evaluateJavascript("window.dispatchEvent(new Event('billiard-update'))", null);
     }
 
-    private void check() {
-        release = null;
-        if (verified != null) verified.delete();
-        verified = null;
+    private void checkIfDue() {
+        if (!resumed || worker.isShutdown()) return;
+        web.removeCallbacks(automaticCheck);
+        long delay = reminder.delay(SystemClock.elapsedRealtime());
+        if (delay == 0 && task == null && verified == null && !onUpdatesPage()) {
+            check(true);
+        }
+        web.postDelayed(automaticCheck, delay == 0 ? UpdateReminder.RETRY : delay);
+    }
+
+    private void check(boolean automatic) {
+        reminder.started(SystemClock.elapsedRealtime());
+        if (!automatic) {
+            release = null;
+            if (verified != null) verified.delete();
+            verified = null;
+        }
         publish("checking", 0);
         int id = ++generation;
         task = worker.submit(() -> {
             try {
-                String current = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName;
-                GitHubRelease found = GitHubRelease.check(current);
+                GitHubRelease found = GitHubRelease.check(installedVersion());
                 web.post(() -> {
                     if (id != generation) return;
                     task = null;
                     release = found;
-                    publish(found == null ? "current" : found.apk == null ? "manual" : "available", 0);
+                    String version = found == null ? null : found.version;
+                    reminder.checked(SystemClock.elapsedRealtime(), version);
+                    preferences.edit().putString("newer", version).apply();
+                    publish(found == null ? "current" : releasePhase(), 0);
                 });
             } catch (Exception e) {
-                fail(id, "checkFailed");
+                web.post(() -> {
+                    if (id != generation) return;
+                    task = null;
+                    publish(automatic ? releasePhase() : "checkFailed", 0);
+                });
             }
         });
     }
@@ -225,6 +269,7 @@ public final class UpdateController {
 
     void onResume() {
         resumed = true;
+        checkIfDue();
         if (!awaitingPermission) return;
         awaitingPermission = false;
         if (onUpdatesPage() && activity.getPackageManager().canRequestPackageInstalls()) install();
@@ -232,9 +277,11 @@ public final class UpdateController {
 
     void onPause() {
         resumed = false;
+        web.removeCallbacks(automaticCheck);
     }
 
     void close() {
+        web.removeCallbacks(automaticCheck);
         generation++;
         worker.shutdownNow();
     }

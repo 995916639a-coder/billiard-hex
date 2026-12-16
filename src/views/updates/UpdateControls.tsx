@@ -1,51 +1,9 @@
-import { useSyncExternalStore } from "react";
-
-declare global {
-  interface Window {
-    BilliardUpdates?: {
-      state(): string;
-      request(action: "check" | "download" | "cancel" | "install" | "github"): void;
-    };
-  }
-}
-
-const messages = {
-  idle: "从 GitHub 获取最新正式版",
-  checking: "正在检查更新…",
-  current: "已是最新版本",
-  available: "发现新版本",
-  manual: "暂时没有可校验的安装包，请查看发布页。",
-  downloading: "正在下载安装包",
-  verifying: "正在校验安装包和签名…",
-  ready: "校验通过，请在系统安装界面确认更新。",
-  permission: "请在系统设置中开启「允许来自此来源的应用」，再返回继续安装。",
-  checkFailed: "暂时无法检查更新，请检查网络或稍后重试。",
-  downloadFailed: "下载或校验失败，请检查网络和存储空间后重试。",
-  incompatible: "应用 ID、签名或版本不匹配，无法覆盖安装。请确认当前安装的是官方正式版。",
-  installFailed: "无法打开系统安装界面，请检查安装权限。",
-};
-
-type UpdateState = {
-  phase: keyof typeof messages;
-  version?: string;
-  notes?: string;
-  bytes?: number;
-  percent?: number;
-};
-
-function subscribe(notify: () => void) {
-  window.addEventListener("billiard-update", notify);
-  return () => window.removeEventListener("billiard-update", notify);
-}
-
-function readState() {
-  return window.BilliardUpdates?.state() ?? '{"phase":"idle"}';
-}
+import { messages, useUpdateState } from "./useUpdateState";
 
 export function UpdateControls({ version }: { version: string }) {
-  const snapshot = useSyncExternalStore(subscribe, readState);
-  const { phase, version: latest, notes, bytes, percent }: UpdateState = JSON.parse(snapshot);
+  const { phase, version: latest, notes, bytes, percent, hasUpdate } = useUpdateState();
   const bridge = window.BilliardUpdates;
+  const status = phase === "idle" && hasUpdate ? "上次检查发现新版，联网后可重新检查。" : messages[phase];
   const busy = phase === "checking" || phase === "downloading" || phase === "verifying";
   const download = phase === "available" || phase === "downloadFailed";
   const install = phase === "ready" || phase === "permission" || phase === "installFailed";
@@ -56,7 +14,7 @@ export function UpdateControls({ version }: { version: string }) {
         <h2>{latest ? `新版 v${latest}` : `当前版本 v${version}`}</h2>
         {bytes && <span>{(bytes / 1048576).toFixed(1)} MB</span>}
       </div>
-      <p role="status">{bridge ? messages[phase] : "请在 Android 应用内检查更新和覆盖安装。"}</p>
+      <p role="status">{bridge ? status : "请在 Android 应用内检查更新和覆盖安装。"}</p>
       {phase === "downloading" && (
         <label className="update-progress">
           <progress aria-label="下载进度" value={percent} max={100} />
