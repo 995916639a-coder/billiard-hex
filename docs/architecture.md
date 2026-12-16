@@ -15,13 +15,13 @@ Android 应用和 Vite 预览共用 `index.html` 与 `src/main.tsx`。Gradle 调
 | 单机对局 | `src/views/game/GameView.tsx` | 按城邦等级抽卡、选卡，管理已选卡片和回合计数。 |
 | 规则 | `src/function/game/index.ts` | 提供卡池筛选、抽卡、选卡和计数操作。规则以纯 TypeScript 运行。 |
 
-`#game` 和旧地址 `#city` 共用对局入口。`App` 根据 `game.order` 决定显示城邦选择或对局页。`confirmCity()` 锁定本局等级，`drawCards()` 与 `selectCard()` 都按最早空缺阶段校验等级。返回大厅保留内存中的对局，清空本局后重新选择城邦。
+`#game` 和旧地址 `#city` 共用对局入口。`App` 根据 `game.order` 决定显示城邦选择或对局页。`confirmCity()` 锁定本局等级，`dealStage()` 按最早空缺阶段发牌并将整手候选保存在 `Game.hands` 中。后续发牌排除此前出现的所有卡牌 ID，移除重选时沿用原候选。返回大厅保留内存中的对局，清空本局后重新选择城邦。
 
 Android 当前使用 `org.billiardhex.app`，最低 API 26，目标和编译 API 35。Android `versionName` 与大厅版本号都取自根目录 `package.json`。
 
 ## 双人房间
 
-`#room` 由 `useRoom` 持有独立于单机对局的 `Session`。房主维护本局状态，向客机发送按座位过滤的快照。两端只在开局、双方累计 5 球、累计 10 球分别选牌，球数由玩家在球桌旁核对。回到大厅不退出房间。
+`#room` 由 `useRoom` 持有独立于单机对局的 `Session`。房主维护本局状态，按座位分别保存三轮候选，仅发送按座位过滤的快照。重入保留历史，双方同意再来一局时清空。两端只在开局、双方累计 5 球、累计 10 球分别选牌，球数由玩家在球桌旁核对。回到大厅不退出房间。
 
 - Android 的 `RoomBridge` 连接内置 WebView 和 `LanRoom`。局域网模式仅使用 Wi-Fi 私网 IPv4，房主在手机上监听一位对手。六位房号前三位决定端口，后三位对应房主 IPv4 最后一段。默认按相同前三段推算地址，其他网段可手动指定房主地址。需要 Wi-Fi 允许设备互访。
 - `RoomChannel` 用双方随机数、房号和六位数字密码派生本次连接的密钥，双向传输使用 AES-GCM。每条消息最多 2048 字节，空消息保持连接。密码不写入磁盘。仅在可信局域网使用，短密码不能提供强身份保证。

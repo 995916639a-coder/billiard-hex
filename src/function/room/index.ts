@@ -1,5 +1,5 @@
 import { cards, TIERS } from "../game/cards.ts";
-import { confirmCity, createGame, drawCards, selectCard, STAGE_GOALS, type TierOrder } from "../game/game.ts";
+import { confirmCity, createGame, dealStage, selectCard, STAGE_GOALS, type Game, type TierOrder } from "../game/game.ts";
 
 export const HOLD_MS = 1000;
 export type Seat = 0 | 1;
@@ -12,6 +12,7 @@ export type Action =
 export type Match = {
   order: TierOrder | null;
   held: Pair<boolean>;
+  hands: Pair<Game["hands"]>;
   offers: Pair<number[]>;
   picks: Pair<number[]>;
   again: Pair<boolean>;
@@ -32,7 +33,7 @@ export type Board = {
 
 export const byId = (id: number) => cards.find(card => card.id === id)!;
 export const blank = (order: TierOrder | null = null): Match => ({
-  order, held: [false, false], offers: [[], []], picks: [[], []], again: [false, false],
+  order, held: [false, false], hands: [[], []], offers: [[], []], picks: [[], []], again: [false, false],
 });
 
 export function board(m: Match, seat: Seat): Board {
@@ -87,10 +88,13 @@ export function change(m: Match, seat: Seat, action: Action): Match {
 export function unlock(m: Match, random = Math.random): Match {
   if (!m.order || !m.held.every(Boolean) || m.offers.some(hand => hand.length)) return m;
   const initial = confirmCity(createGame(), m.order);
+  const hands: Match["hands"] = [...m.hands];
   function deal(seat: Seat) {
-    let game = initial;
+    let game: Game = { ...initial, hands: m.hands[seat] };
     for (const id of m.picks[seat]) game = selectCard(game, byId(id));
-    return drawCards(game, random).map(card => card.id);
+    hands[seat] = dealStage(game, random).hands;
+    return hands[seat][m.picks[seat].length].map(card => card.id);
   }
-  return { ...m, held: [false, false], offers: [deal(0), deal(1)] };
+  const offers: Match["offers"] = [deal(0), deal(1)];
+  return { ...m, held: [false, false], hands, offers };
 }

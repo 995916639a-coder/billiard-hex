@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
-import { MAX_PICKS, STAGE_GOALS, drawCards, nextStage } from "../../function/game";
+import { MAX_PICKS, STAGE_GOALS, nextStage } from "../../function/game";
 import type { Game, HexCard, RoundAction, RoundIndex } from "../../function/game";
 import { DrawHeader } from "../draw/DrawHeader";
 import { playCue } from "../draw/sound";
@@ -10,6 +10,7 @@ import "./game.css";
 
 type GameViewProps = {
   game: Game;
+  onDeal: () => Game;
   onBack: () => void;
   onSelect: (card: HexCard) => void;
   onRemove: (id: number) => void;
@@ -23,7 +24,7 @@ type Offer = {
   chosen?: HexCard;
 };
 
-export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundChange }: GameViewProps) {
+export function GameView({ game, onDeal, onBack, onSelect, onRemove, onClear, onRoundChange }: GameViewProps) {
   const [offer, setOffer] = useState<Offer | null>(null);
   const stage = nextStage(game);
   const picked = game.selected.filter(Boolean).length;
@@ -41,7 +42,7 @@ export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundCha
 
   function deal() {
     if (!stage) return;
-    const cards = drawCards(game);
+    const cards = onDeal().hands[stage.index];
     playCue("deal", cards.map((card) => card.tier));
     setOffer({ stage, cards });
   }
@@ -58,7 +59,7 @@ export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundCha
   if (offer) {
     const { stage, chosen, cards } = offer;
     return <Draft stage={stage} cards={cards} chosen={chosen} choose={choose}
-      backLabel="取消抽卡" onBack={() => setOffer(null)} />;
+      backLabel="返回对局" onBack={() => setOffer(null)} />;
   }
 
   return (
@@ -81,7 +82,7 @@ export function GameView({ game, onBack, onSelect, onRemove, onClear, onRoundCha
         </ol>
         {stage && (
           <button type="button" className="action action-primary" onClick={deal}>
-            {stage.goal ? `满 ${stage.goal} 球` : "开局"} · 抽取{tierLabels[stage.tier]}海克斯
+            {stage.goal ? `满 ${stage.goal} 球` : "开局"} · {game.hands[stage.index] ? "查看本轮候选牌" : `抽取${tierLabels[stage.tier]}海克斯`}
           </button>
         )}
       </section>

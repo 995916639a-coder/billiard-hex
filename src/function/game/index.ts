@@ -6,6 +6,7 @@ export {
   STAGE_GOALS,
   confirmCity,
   createGame,
+  dealStage,
   drawCards,
   drawTierOrder,
   getAvailableCards,

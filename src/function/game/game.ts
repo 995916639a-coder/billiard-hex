@@ -15,12 +15,13 @@ export type RoundAction = "increase" | "decrease" | "reset";
 
 export type Game = Readonly<{
   order: TierOrder | null;
+  hands: readonly (readonly HexCard[])[];
   selected: readonly (HexCard | null)[];
   rounds: readonly [number, number, number];
 }>;
 
 export function createGame(): Game {
-  return { order: null, selected: [null, null, null], rounds: [0, 0, 0] };
+  return { order: null, hands: [], selected: [null, null, null], rounds: [0, 0, 0] };
 }
 
 export function confirmCity(game: Game, order: TierOrder): Game {
@@ -38,11 +39,14 @@ export function getAvailableCards(game: Game): HexCard[] {
   const next = nextStage(game);
   if (!next) return [];
 
+  const hand = game.hands[next.index];
+  if (hand) return [...hand];
+  const seen = new Set(game.hands.flat().map(card => card.id));
+  for (const pick of game.selected) if (pick) seen.add(pick.id);
   const stage = next.index + 1;
-  const selectedIds = new Set(game.selected.map((card) => card?.id));
   return cards.filter(({ id, tier: cardTier }) => (
     cardTier === next.tier
-    && !selectedIds.has(id)
+    && !seen.has(id)
     && (stage === 1 || !firstStageOnly.includes(id))
     && (stage !== 1 || !excludedFromFirstStage.includes(id))
     && (stage !== 3 || !excludedFromThirdStage.includes(id))
@@ -50,6 +54,9 @@ export function getAvailableCards(game: Game): HexCard[] {
 }
 
 export function drawCards(game: Game, random = Math.random): HexCard[] {
+  const stage = nextStage(game);
+  if (!stage) return [];
+  if (game.hands[stage.index]) return [...game.hands[stage.index]];
   const pool = getAvailableCards(game);
   const count = Math.min(DRAW_SIZE, pool.length);
 
@@ -60,6 +67,15 @@ export function drawCards(game: Game, random = Math.random): HexCard[] {
   }
 
   return pool.slice(0, count);
+}
+
+// Reserve the whole hand when it is first shown. Reopening a stage never rerolls it.
+export function dealStage(game: Game, random = Math.random): Game {
+  const stage = nextStage(game);
+  if (!stage || game.hands[stage.index]) return game;
+  const hands = [...game.hands];
+  hands[stage.index] = drawCards(game, random);
+  return { ...game, hands };
 }
 
 function tierFromRoll(roll: number): Tier {
