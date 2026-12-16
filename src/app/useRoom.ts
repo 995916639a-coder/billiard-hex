@@ -14,7 +14,7 @@ export function useRoom() {
   useEffect(() => {
     const receive = (e: Event) => {
       const [type, data] = (e as CustomEvent<[string, string]>).detail;
-      session.receive(type, data);
+      if (session.room.network === "lan") session.receive(type, data);
     };
     const leave = () => session.leave();
     window.addEventListener("billiard-room", receive);

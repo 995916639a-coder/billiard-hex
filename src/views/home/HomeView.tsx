@@ -19,8 +19,9 @@ type HomeViewProps = {
 export function HomeView({ version, soloActive, room, onRoom, onPlay, onRules, onUpdates }: HomeViewProps) {
   const active = room.state !== "idle";
   const { order, mine, stage } = room.board;
-  const hint = !active ? "连接同一 Wi-Fi，与朋友共用一套城邦"
+  const hint = !active ? "局域网直连或公网中继，共用一套城邦"
     : room.state === "lost" ? "连接已断开，回到房间查看详情"
+    : room.state === "connecting" ? "正在连接房间"
     : room.state === "waiting" ? "等待对手加入"
     : !order ? "等待房主确认城邦"
     : stage === 3 ? "双方已完成三轮选牌"

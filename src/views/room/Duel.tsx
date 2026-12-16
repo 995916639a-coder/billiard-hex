@@ -7,6 +7,7 @@ import { playCue, setSound, soundEnabled } from "../draw/sound";
 import { CardMedal } from "../game/CardMedal";
 import { Draft } from "../game/GameView";
 import { RoundCounters } from "../game/RoundCounters";
+import { RelayStatus } from "./RelayStatus";
 import { Chain } from "./Chain";
 
 type Props = { room: Room; session: Session; onBack: () => void; onExit: () => void };
@@ -51,7 +52,7 @@ function Hold({ room, session }: Pick<Props, "room" | "session">) {
       onContextMenu={e => e.preventDefault()}
       onKeyDown={e => { if (!e.repeat && (e.key === " " || e.key === "Enter")) { e.preventDefault(); press(true); } }}
       onKeyUp={e => { if (e.key === " " || e.key === "Enter") press(false); }} onBlur={() => press(false)}>
-      <span>{both ? "保持按住 · 正在解锁" : held[room.seat] ? "保持按住 · 等待对手" :
+      <span>{both ? room.network === "public" ? "请按住，等待双方确认" : "保持按住 · 正在解锁" : held[room.seat] ? "保持按住 · 等待对手" :
         held[1 - room.seat] ? "对手已按住 · 长按回应" : "双方同时长按 1 秒"}</span>
     </button>
   );
@@ -73,13 +74,18 @@ export function Duel({ room, session, onBack, onExit }: Props) {
   const goal = STAGE_GOALS[stage];
   const ready = !complete && !waiting && !canDraw;
   const condition = goal ? `双方累计进 ${goal} 球` : "开局 · 第一杆前";
-  const overlay = detail || counters;
+  const [status, setStatus] = useState(false);
+  const overlay = detail || counters || status;
+  function closeOverlay() {
+    setStatus(false);
+    setCounters(false);
+    setDetail(undefined);
+  }
 
   useEffect(() => {
     if (!canDraw) return;
     setPrompt(false);
-    setDetail(undefined);
-    setCounters(false);
+    closeOverlay();
     playCue("deal", offer.map(id => byId(id).tier));
     const id = window.setTimeout(() => setDraft(true), reduced() ? 0 : 760);
     return () => window.clearTimeout(id);
@@ -148,7 +154,9 @@ export function Duel({ room, session, onBack, onExit }: Props) {
     <main className="room duel">
       <header className="room-nav">
         <button onClick={onBack}>‹　大厅</button>
-        <span className="room-live">房间 {room.code}</span>
+        {room.network === "public"
+          ? <button className="room-live" aria-label="查看公网中继状态" onClick={() => setStatus(true)}>公网 {room.code} ﹀</button>
+          : <span className="room-live">房间 {room.code}</span>}
         <button onClick={() => { setSound(!audible); setAudible(!audible); }} aria-pressed={audible}>音效{audible ? "开" : "关"}</button>
       </header>
       {hand(false)}
@@ -197,16 +205,16 @@ export function Duel({ room, session, onBack, onExit }: Props) {
         <button onClick={() => setCounters(true)}>回合计数</button>
         <button onClick={onExit}>{room.seat ? "离开房间" : "解散房间"}</button>
       </footer>
-      {overlay && <div className="room-overlay" onClick={() => { setCounters(false); setDetail(undefined); }}>
-        <section className="room-zoom" role="dialog" aria-modal="true" aria-label={detail?.card.name ?? "回合计数"}
+      {overlay && <div className="room-overlay" onClick={closeOverlay}>
+        <section className="room-zoom" role="dialog" aria-modal="true" aria-label={status ? "公网中继状态" : detail?.card.name ?? "回合计数"}
           onClick={e => e.stopPropagation()} data-tier={detail?.card.tier}>
-          {detail ? <>
+          {status ? <RelayStatus room={room} expanded /> : detail ? <>
             <small>{detail.owner}　·　{tierLabels[detail.card.tier]}</small>
             <CardMedal id={detail.card.id} />
             <h2>{detail.card.name}</h2>
             <p>{detail.card.description}</p>
           </> : <RoundCounters values={session.counters.rounds} onChange={(i, action) => session.count(i, action)} />}
-          <button className="room-link" onClick={() => { setCounters(false); setDetail(undefined); }}>关闭</button>
+          <button className="room-link" onClick={closeOverlay}>关闭</button>
         </section>
       </div>}
     </main>
