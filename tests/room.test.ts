@@ -19,15 +19,20 @@ test("the only three windows are the break, 5 balls, 10 balls", () => {
 test("all city combinations deal fixed private hands, reject invalid picks and reveal together", () => {
   for (const a of TIERS) for (const b of TIERS) for (const c of TIERS) {
     let m = blank([a,b,c]);
+    const seen = [new Set<number>(), new Set<number>()];
     for (const stage of [0,1,2]) {
       m = change(m, 0, { type: "hold", stage, down: true });
       m = change(m, 1, { type: "hold", stage, down: true });
-      m = unlock(m);
+      m = unlock(m, () => 0);
       assert.equal(unlock(m), m);
-      for (const hand of m.offers) {
+      for (const [seat, hand] of m.offers.entries()) {
         assert.equal(new Set(hand).size, 3);
         assert.ok(hand.every(id => byId(id).tier === m.order![stage]));
+        for (const id of hand) seen[seat].add(id);
+        assert.equal(seen[seat].size, 3 * (stage + 1));
       }
+      assert.deepEqual(m.offers[0], m.offers[1]);
+      assert.ok(!("hands" in board(m, 1)));
       assert.equal(change(m, 0, { type: "pick", stage, id: -1 }), m);
       const first = m.offers[0][0];
       const second = m.offers[1][1];
@@ -50,6 +55,26 @@ test("all city combinations deal fixed private hands, reject invalid picks and r
   }
 });
 
+test("each seat excludes only its own previous candidates", () => {
+  let match = blank(["silver", "silver", "silver"]);
+  for (const stage of [0, 1]) {
+    for (const seat of [0, 1] as const) {
+      match = change(match, seat, { type: "hold", stage, down: true });
+    }
+    let rolls = 0;
+    match = unlock(match, () => stage === 0 && rolls++ >= 3 ? 0.2 : 0);
+    assert.deepEqual(match.offers[0], stage === 0 ? [1, 2, 3] : [5, 6, 7]);
+    if (stage === 0) {
+      assert.deepEqual(match.offers[1], [5, 6, 7]);
+    } else {
+      assert.deepEqual(match.offers[1], [1, 2, 3]);
+    }
+    for (const seat of [0, 1] as const) {
+      match = change(match, seat, { type: "pick", stage, id: match.offers[seat][0] });
+    }
+  }
+});
+
 test("two sessions require simultaneous sustained holds and resume the same offer", t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const host = new Session(), guest = new Session();
@@ -66,8 +91,9 @@ test("two sessions require simultaneous sustained holds and resume the same offe
   join();
   guest.confirm(TIERS);
   assert.equal(host.room.board.order, null);
-  host.confirm(TIERS);
-  assert.deepEqual(guest.room.board.order, TIERS);
+  const order = ["silver", "silver", "silver"] as const;
+  host.confirm(order);
+  assert.deepEqual(guest.room.board.order, order);
   const hold = (s: Session, down: boolean) => s.act({ type: "hold", stage: 0, down });
   hold(guest, true);
   t.mock.timers.tick(HOLD_MS + 20);
@@ -95,6 +121,11 @@ test("two sessions require simultaneous sustained holds and resume the same offe
   guest.act({ type: "pick", stage: 0, id: hand[1] });
   assert.equal(host.room.board.theirs[0], hand[1]);
   assert.equal(guest.room.board.stage, 1);
+  host.receive("lost", "");
+  join();
+  for (const s of [host, guest]) s.act({ type: "hold", stage: 1, down: true });
+  t.mock.timers.tick(HOLD_MS);
+  assert.equal(new Set([...hand, ...guest.room.board.offer]).size, 6);
   host.leave();
   assert.equal(host.room.state, "idle");
 });

@@ -4,6 +4,6 @@
 
 Vite 构建时将根目录的 `update.md` 作为纯文本打包，支持离线查看。`parseUpdates` 按 `### 1.0.1 · 标题` 拆分版本，每条说明写成一行 `- 内容`。新版本放在文件顶部。
 
-`UpdateControls` 接收当前版本号，通过 `window.BilliardUpdates.state()` 获取 Android 端的 JSON 状态，在 `billiard-update` 事件后重新读取。点按操作通过 `request` 提交检查、下载、取消、继续安装或打开 GitHub 发布页的请求。只在用户点「检查更新」后查询 GitHub，更新说明作为纯文本显示。浏览器预览没有原生接口，显示正式版下载链接。
+`UpdateControls` 接收当前版本号，与大厅共用 `useUpdateState()` 读取 `window.BilliardUpdates.state()` 的 JSON 状态，在 `billiard-update` 事件后重新读取。点按操作通过 `request` 提交检查、下载、取消、继续安装或打开 GitHub 发布页的请求。Android 启动和前台定时检查只获取正式版信息，也可手动检查。新版提醒保留到确认已是最新版，检查失败不清除上次的提醒。更新说明作为纯文本显示。浏览器预览没有原生接口，显示正式版下载链接。
 
 下载过程中离开页面不会自动弹出安装界面。回到「更新」页可查看进度或继续安装。安装成功会结束应用进程，当前对局不会保留。

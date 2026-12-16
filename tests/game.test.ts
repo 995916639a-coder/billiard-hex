@@ -5,6 +5,7 @@ import {
   TIERS,
   confirmCity,
   createGame,
+  dealStage,
   drawCards,
   drawTierOrder,
   getAvailableCards,
@@ -30,6 +31,7 @@ test("drawing and choosing are blocked until the city is confirmed", () => {
   assert.equal(nextStage(initial), null);
   assert.deepEqual(getAvailableCards(initial), []);
   assert.deepEqual(drawCards(initial), []);
+  assert.equal(dealStage(initial), initial);
   assert.equal(selectCard(initial, card(1)), initial);
   const game = confirmCity(initial, TIERS);
   assert.equal(confirmCity(game, ["gold", "silver", "gold"]), game);
@@ -41,11 +43,16 @@ test("all 27 city orders bind draws and replacement picks to their stages", () =
   for (const a of TIERS) for (const b of TIERS) for (const c of TIERS) {
     const order = [a, b, c] as const;
     let game = confirmCity(createGame(), order);
+    const seen = new Set<number>();
     for (const [index, tier] of order.entries()) {
       assert.deepEqual(nextStage(game), { index, tier, goal: index * 5 });
-      const drawn = drawCards(game, () => 0);
+      game = dealStage(game, () => 0);
+      const drawn = game.hands[index];
       assert.equal(drawn.length, 3);
       assert.ok(drawn.every((card) => card.tier === tier));
+      for (const card of drawn) seen.add(card.id);
+      assert.equal(seen.size, (index + 1) * 3);
+      assert.equal(dealStage(game, () => 0.99), game);
       game = selectCard(game, drawn[0]);
     }
     assert.equal(nextStage(game), null);
@@ -55,9 +62,23 @@ test("all 27 city orders bind draws and replacement picks to their stages", () =
       const removed = removeCard(game, picked.id);
       assert.equal(nextStage(removed)?.index, index);
       assert.equal(nextStage(removed)?.tier, order[index]);
+      assert.deepEqual(drawCards(removed, () => 0.95), game.hands[index]);
       assert.deepEqual(selectCard(removed, picked), game);
     }
   }
+});
+
+test("solo keeps all three candidates through re-selection and resets on a fresh game", () => {
+  const start = () => dealStage(confirmCity(createGame(), ["silver", "silver", "silver"]), () => 0);
+  const first = start();
+  const [a, b, c] = first.hands[0];
+  assert.equal(selectCard(first, card(5)), first);
+  const reselect = removeCard(selectCard(first, a), a.id);
+  const second = dealStage(selectCard(reselect, b), () => 0);
+  for (const seen of [a, b, c]) assert.equal(selectCard(second, seen), second);
+  assert.deepEqual(second.hands[1].map(card => card.id), [5, 6, 7]);
+  assert.deepEqual(first.hands, [[a, b, c]]);
+  assert.deepEqual(start(), first);
 });
 
 test("the candidate pool enforces phase restrictions and excludes selected cards", () => {

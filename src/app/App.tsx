@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { version } from "../../package.json";
-import { confirmCity, createGame, removeCard, selectCard, updateRound } from "../function/game";
+import { confirmCity, createGame, dealStage, removeCard, selectCard, updateRound } from "../function/game";
 import { CityView } from "../views/city/CityView";
 import { GameView } from "../views/game/GameView";
 import { HomeView } from "../views/home/HomeView";
@@ -87,6 +87,11 @@ export function App() {
         <GameView
           game={game}
           onBack={returnHome}
+          onDeal={() => {
+            const dealt = dealStage(game);
+            setGame(dealt);
+            return dealt;
+          }}
           onSelect={(card) => setGame((current) => selectCard(current, card))}
           onRemove={(id) => setGame((current) => removeCard(current, id))}
           onClear={() => setGame(createGame())}

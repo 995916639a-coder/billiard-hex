@@ -3,6 +3,7 @@ import { STAGE_GOALS } from "../../function/game";
 import type { Room } from "../../function/room/session";
 import { byId } from "../../function/room";
 import { tierLabels } from "../tierLabels";
+import { useUpdateState } from "../updates/useUpdateState";
 import wordmark from "./wordmark.png";
 import "./home.css";
 
@@ -17,6 +18,7 @@ type HomeViewProps = {
 };
 
 export function HomeView({ version, soloActive, room, onRoom, onPlay, onRules, onUpdates }: HomeViewProps) {
+  const { hasUpdate } = useUpdateState();
   const active = room.state !== "idle";
   const { order, mine, stage } = room.board;
   const hint = !active ? "局域网直连或公网中继，共用一套城邦"
@@ -35,12 +37,13 @@ export function HomeView({ version, soloActive, room, onRoom, onPlay, onRules, o
           HEX POOL
         </div>
         <nav className="home-info" aria-label="应用说明">
-          <button type="button" onClick={onUpdates} aria-label="版本更新说明">
+          <button type="button" onClick={onUpdates} aria-label={hasUpdate ? "更新，有新版本可用" : "版本更新说明"}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
               <path d="M3 4v5h5M3 9a9.25 9.25 0 1 1 .6 7M12 7v5l3 2" />
             </svg>
             更新
+            {hasUpdate && <span className="home-update-dot" aria-hidden="true" />}
           </button>
           <button type="button" onClick={onRules} aria-label="玩法说明">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
